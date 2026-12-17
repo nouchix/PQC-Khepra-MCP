@@ -16,6 +16,7 @@ package sekhem
 // All rules implement WAFRule and return a *WAFRuleResult (nil = pass).
 
 import (
+	"bytes"
 	"io"
 	"net/http"
 	"regexp"
@@ -71,11 +72,11 @@ func defaultRules(shield *WAFShield) []WAFRule {
 // ─── SEKHEM-001: SQL Injection ────────────────────────────────────────────────
 
 var sqliPattern = regexp.MustCompile(
-	`(?i)(\b(select|insert|update|delete|drop|create|alter|truncate|exec|execute|union|having|where|group\s+by|order\s+by)\b` +
+	`(?i)(\b(select\s+.+\s+from|insert\s+into|update\s+.+\s+set|delete\s+from|drop\s+(table|database)|alter\s+table|truncate\s+table|union\s+(all\s+)?select)\b` +
 		`|--\s*$|;\s*--|\/\*.*?\*\/` +
-		`|'\s*(or|and)\s+'?\d+\s*=\s*\d+` +
-		`|'\s*(or|and)\s+'[^']*'\s*=\s*'[^']*'` +
-		`|xp_\w+|sp_\w+` +
+		`|['"]\s*(or|and)\s+['"]?\d+\s*=\s*\d+` +
+		`|['"]\s*(or|and)\s+['"][^'"]*['"]\s*=\s*['"][^'"]*['"]` +
+		`|xp_\w+|sp_executesql` +
 		`|\bwaitfor\s+delay\b|\bsleep\s*\(\s*\d` +
 		`|\bload_file\s*\(|\binto\s+outfile\b)`)
 
@@ -388,18 +389,21 @@ func scanString(req *http.Request, pattern *regexp.Regexp) bool {
 		}
 	}
 
-	// Body peek — the body has already been buffered and can be re-read.
+	// Body peek — inspect up to 64 KiB without truncating larger bodies.
 	if req.Body != nil {
-		// Limit body scan to 64 KiB to avoid excessive allocations on large uploads.
-		bodyBytes, err := io.ReadAll(io.LimitReader(req.Body, 64*1024))
+		origBody := req.Body
+		bodyBytes, err := io.ReadAll(io.LimitReader(origBody, 64*1024))
 		if err == nil && len(bodyBytes) > 0 {
+			req.Body = struct {
+				io.Reader
+				io.Closer
+			}{
+				Reader: io.MultiReader(bytes.NewReader(bodyBytes), origBody),
+				Closer: origBody,
+			}
 			if pattern.MatchString(string(bodyBytes)) {
-				// Rewind body for downstream handlers
-				req.Body = io.NopCloser(strings.NewReader(string(bodyBytes)))
 				return true
 			}
-			// Rewind body for downstream handlers even on no-match
-			req.Body = io.NopCloser(strings.NewReader(string(bodyBytes)))
 		}
 	}
 
