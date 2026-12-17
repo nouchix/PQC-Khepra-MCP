@@ -20,6 +20,7 @@ import (
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/mcp/kernelports"
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/mcp/tools"
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/mcp/upstream"
+	"github.com/nouchix/PQC-Khepra-MCP/pkg/sekhem"
 	"net"
 	"strconv"
 )
@@ -509,11 +510,17 @@ func main() {
 		Logger: logger,
 	}
 	if httpMode {
+		waf, wafErr := sekhem.NewWAFShield(sekhem.WAFShieldConfig{})
+		if wafErr != nil {
+			logger.Fatalf("SEKHEM WAF init failed: %v", wafErr)
+		}
+		defer waf.Close()
 		srvCfg.Mode = khepramcp.TransportHTTP
 		srvCfg.HTTPConfig = khepramcp.HTTPTransportConfig{
 			ListenAddr:          httpAddr,
 			EnableSecureHeaders: true,
 			AllowedOrigins:      splitList(os.Getenv("KHEPRA_HTTP_ALLOWED_ORIGINS")),
+			WAF:                 sekhem.HTTPMiddleware(waf),
 		}
 	}
 	srv, err := khepramcp.NewHardenedServer(srvCfg)
