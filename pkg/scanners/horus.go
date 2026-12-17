@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -318,106 +317,6 @@ type configVulnerability struct {
 	description string
 	severity    string
 	id          string
-}
-
-// RunBuiltInSecretScan performs native secret detection
-// Uses entropy analysis and pattern matching - NO EXTERNAL TOOLS
-func RunBuiltInSecretScan(target string) ([]audit.SecretFinding, error) {
-	var secrets []audit.SecretFinding
-
-	// Secret patterns (expandable)
-	secretPatterns := []secretPattern{
-		{
-			name:       "AWS Access Key",
-			pattern:    `AKIA[0-9A-Z]{16}`,
-			secretType: "AWS Key",
-			minEntropy: 3.5,
-		},
-		{
-			name:       "Private Key",
-			pattern:    `-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----`,
-			secretType: "Private Key",
-			minEntropy: 4.0,
-		},
-		{
-			name:       "Generic API Key",
-			pattern:    `(?i)(api[_-]?key|apikey|api[_-]?secret)["\s:=]+([a-zA-Z0-9_\-]{32,})`,
-			secretType: "API Key",
-			minEntropy: 3.0,
-		},
-		{
-			name:       "Password in Code",
-			pattern:    `(?i)(password|passwd|pwd)["\s:=]+([^\s"']{8,})`,
-			secretType: "Password",
-			minEntropy: 2.5,
-		},
-		{
-			name:       "JWT Token",
-			pattern:    `eyJ[a-zA-Z0-9_\-]+\.eyJ[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]+`,
-			secretType: "JWT",
-			minEntropy: 3.8,
-		},
-	}
-
-	err := filepath.Walk(target, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() {
-			return nil
-		}
-
-		// Skip binary files
-		ext := strings.ToLower(filepath.Ext(path))
-		if ext == ".exe" || ext == ".bin" || ext == ".so" || ext == ".dll" {
-			return nil
-		}
-
-		// Skip large files
-		if info.Size() > 10*1024*1024 { // 10MB
-			return nil
-		}
-
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return nil
-		}
-
-		content := string(data)
-		lines := strings.Split(content, "\n")
-
-		for lineNum, line := range lines {
-			for _, pattern := range secretPatterns {
-				re := regexp.MustCompile(pattern.pattern)
-				matches := re.FindStringSubmatch(line)
-
-				if len(matches) > 0 {
-					secret := matches[0]
-					if len(matches) > 2 {
-						secret = matches[2] // Extract the actual secret from capture group
-					}
-
-					// Calculate entropy
-					entropy := calculateEntropy(secret)
-
-					if entropy >= pattern.minEntropy {
-						// Redact the secret
-						redacted := redactSecret(secret)
-
-						secrets = append(secrets, audit.SecretFinding{
-							File:        path,
-							Line:        lineNum + 1,
-							Type:        pattern.secretType,
-							Description: fmt.Sprintf("%s detected", pattern.name),
-							Entropy:     entropy,
-							Redacted:    redacted,
-						})
-					}
-				}
-			}
-		}
-
-		return nil
-	})
-
-	return secrets, err
 }
 
 type secretPattern struct {
