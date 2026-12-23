@@ -18,7 +18,6 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { useOrganizationContext } from '@/components/OrganizationProvider';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
 import { AdinkraSymbolDisplay } from '@/components/khepra/AdinkraSymbolDisplay';
 import { useKhepraAuth } from '@/khepra/hooks/useKhepraAuth';
 

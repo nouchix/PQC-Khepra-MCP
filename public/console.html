@@ -1324,7 +1324,7 @@ async function sendChat(){
   const inp=document.getElementById("chat-input");
   const msg=inp.value.trim();if(!msg)return;
   inp.value="";inp.disabled=true;
-  appendChatMsg("user",msg);
+  appendChatMsg("user",escapeHTML(msg));
   _chatHistory.push({role:"user",content:msg});
   const thinkEl=appendChatMsg("assistant","&#9679;&#9679;&#9679;",true);
   const modelEl=document.getElementById("chat-model-row");
