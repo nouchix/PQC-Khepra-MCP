@@ -166,7 +166,10 @@ func VerifyArtifact(env *SecureEnvelope, publicKeys *HybridKeyPair) error {
 // artifactSignBytes is the canonical byte string SignArtifact signs:
 // version(8) ‖ timestamp(8) ‖ len(keyID)(4) ‖ keyID ‖ data.
 func artifactSignBytes(env *SecureEnvelope) []byte {
-	out := make([]byte, 0, 20+len(env.SignerKeyID)+len(env.EncryptedData))
+	const maxPart = 1 << 29
+	keyLen := min(len(env.SignerKeyID), maxPart)
+	dataLen := min(len(env.EncryptedData), maxPart)
+	out := make([]byte, 0, 20+keyLen+dataLen)
 	out = binary.BigEndian.AppendUint64(out, uint64(env.Version))
 	out = binary.BigEndian.AppendUint64(out, uint64(env.Timestamp))
 	out = binary.BigEndian.AppendUint32(out, uint32(len(env.SignerKeyID)))

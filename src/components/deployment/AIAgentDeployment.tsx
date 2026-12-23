@@ -52,8 +52,8 @@ export const AIAgentDeployment = () => {
   const [agents, setAgents] = useState<AIAgent[]>([]);
   const [deploymentTargets, setDeploymentTargets] = useState<DeploymentTarget[]>([]);
   const [selectedTarget, setSelectedTarget] = useState<string | null>(null);
-  const [deploymentProgress, setDeploymentProgress] = useState(0);
-  const [isDeploying, setIsDeploying] = useState(false);
+  const [deploymentProgress] = useState(0);
+  const [isDeploying] = useState(false);
   const [showDeploymentLog, setShowDeploymentLog] = useState(false);
   const [deploymentLog, setDeploymentLog] = useState<string[]>([
     '[System] AI Agent Deployment Console Ready',
@@ -132,7 +132,7 @@ export const AIAgentDeployment = () => {
     });
   };
 
-  const getAgentCapabilities = (agentType: string): string[] => {
+  const _getAgentCapabilities = (agentType: string): string[] => {
     switch (agentType) {
       case 'compliance':
         return ['CMMC Controls', 'Audit Prep', 'Gap Analysis', 'Documentation'];

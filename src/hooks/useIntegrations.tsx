@@ -194,14 +194,14 @@ export const useIntegrations = () => {
     return configuredIntegrations;
   };
 
-  const markIntegrationConnected = (integrationId: string) => {
+  const _markIntegrationConnected = (integrationId: string) => {
     setIntegrations(prev => prev.map(int => int.id === integrationId ? { ...int, status: 'CONNECTED', last_sync: new Date().toISOString() } : int));
   };
 
   const addIntegration = async (template: IntegrationTemplate, config: Record<string, string>) => {
     try {
       // Call the appropriate integration function based on template type
-      let _result;
+      let result;
 
       if (template.id === 'splunk') {
         result = await supabase.functions.invoke('siem-integration', {

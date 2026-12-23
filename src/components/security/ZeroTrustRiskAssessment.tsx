@@ -63,7 +63,7 @@ const ZeroTrustRiskAssessment = () => {
     criticalIssues: 2,
     totalAssessments: 0
   });
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [assessing, setAssessing] = useState(false);
 
   const { toast } = useToast();

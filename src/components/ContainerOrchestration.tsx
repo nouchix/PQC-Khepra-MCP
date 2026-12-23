@@ -116,6 +116,12 @@ export const ContainerOrchestration = () => {
           <div className="flex items-center space-x-2">
             <Container className="h-5 w-5" />
             <span>Container Orchestration</span>
+          </div>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {clusters.map((cluster) => (
             <div key={cluster.name} className="p-3 bg-slate-800/40 rounded-lg border border-slate-600/30">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-white">{cluster.name}</span>

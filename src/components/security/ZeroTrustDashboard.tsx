@@ -40,7 +40,7 @@ export const ZeroTrustDashboard = () => {
     networkSegments: 6,
     complianceScore: 94
   });
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
 
   const { toast: _toast } = useToast();
   const { user } = useAuth();

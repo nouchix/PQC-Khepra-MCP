@@ -5,7 +5,7 @@
 # Run:    docker run --rm -i -e KHEPRA_LICENSE_KEY ghcr.io/nouchix/pqc-khepra-mcp:1.0.0
 
 # ── Stage 1: Build ────────────────────────────────────────────────────────────
-FROM golang:1.27.4-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 
 WORKDIR /src
 
@@ -37,7 +37,7 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
 # ── Stage 2: Runtime ──────────────────────────────────────────────────────────
 FROM alpine:3.25
 
-RUN apk add --no-cache ca-certificates tzdata curl \
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata curl \
  && addgroup -g 10001 -S khepra \
  && adduser  -u 10001 -S -G khepra -h /var/lib/khepra khepra
 

@@ -4,10 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useNavigate } from 'react-router-dom';
-import { Shield, Zap, CheckCircle, AlertTriangle, XCircle, Lock, Loader2, ArrowRight } from 'lucide-react';
+import { Shield, Zap, CheckCircle, AlertTriangle, XCircle, Lock, ArrowRight } from 'lucide-react';
 
 // ── Live scan via PQC-Khepra-MCP on mcp.souhimbou.ai ──────────────────────────
-const MCP_API = 'https://mcp.souhimbou.ai';
 
 const SCAN_PHASES = [
   'Connecting to KHEPRA MCP server…',
@@ -76,7 +75,7 @@ const InlineScanWidget = () => {
   const [step, setStep] = useState<ScanStep>('idle');
   const [phase, setPhase] = useState(0);
   const [result, setResult] = useState<ScanResult | null>(null);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [, setErrorMsg] = useState('');
   const phaseRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const startScan = async () => {

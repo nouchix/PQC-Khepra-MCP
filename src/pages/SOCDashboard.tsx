@@ -4,11 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Progress } from "@/components/ui/progress";
 import {
   Shield, AlertTriangle, Activity, Users, FileCheck,
-  Zap, Lock, Eye, CheckCircle, XCircle, Clock, ChevronRight,
-  Download, RefreshCw, Wifi, WifiOff
+  Zap, Lock, Eye, CheckCircle, Clock, ChevronRight,
+  Download, Wifi, WifiOff
 } from "lucide-react";
 
 // ─── Types (mirrors pkg/souhimbou/agent.go) ──────────────────────────────────

@@ -45,7 +45,6 @@ export const STIGRemediationOrchestrator: React.FC = () => {
   const { currentOrganization } = useOrganizationContext();
   const [playbooks, setPlaybooks] = useState<RemediationPlaybook[]>([]);
   const [activeJobs, setActiveJobs] = useState<RemediationJob[]>([]);
-  const [selectedAssets, setSelectedAssets] = useState<string[]>([]);
   const [selectedPlaybook, setSelectedPlaybook] = useState<string>('');
   const [executionMode, setExecutionMode] = useState<'validate' | 'execute'>('validate');
   const [autoRemediation, setAutoRemediation] = useState(false);

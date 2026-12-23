@@ -7,17 +7,13 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { 
   Bot, 
-  MessageCircle, 
   X, 
   Send, 
   Minimize2, 
   Maximize2,
   User,
   Loader2,
-  Sparkles,
-  Shield,
-  Brain,
-  Zap
+  Sparkles
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOrganizationContext } from '@/components/OrganizationProvider';
@@ -42,7 +38,6 @@ export const FloatingAIAssistant = ({
 }: FloatingAIAssistantProps) => {
   const { user } = useAuth();
   const { currentOrganization } = useOrganizationContext();
-  const { toast } = useToast();
   const { authState } = useKhepraAuth();
   
   const [isOpen, setIsOpen] = useState(false);

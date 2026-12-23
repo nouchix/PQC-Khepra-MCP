@@ -259,7 +259,7 @@ func (r *Router) HandleToolCall(ctx context.Context, call MCPToolCall, cred any,
 	}
 	if err := r.demarc.CheckCIDR(ctx, id, remoteAddr); err != nil {
 		r.events.EmitError(EventAuth, call.ToolName, id.AgentID, "CIDR_DENIED", err.Error())
-		r.logger.Printf("[MCP:DEMARC] CIDR denied for agent=%q addr=%q: %v", id.AgentID, remoteAddr, err)
+		r.logger.Printf("[MCP:DEMARC] CIDR denied for agent=%q addr=%q: %v", sanitizeLog(id.AgentID), sanitizeLog(remoteAddr), sanitizeLog(err.Error()))
 		return nil, fmt.Errorf("CIDR check failed: %w", err)
 	}
 
@@ -395,7 +395,7 @@ func (r *Router) HandleToolCall(ctx context.Context, call MCPToolCall, cred any,
 	// ── Step 4: MCPGateway Policy (RBAC + Injection Scan) ──────────────────
 	if err := r.gateway.CheckPermission(id, spec.Scope); err != nil {
 		r.events.EmitError(EventPolicy, call.ToolName, id.AgentID, "PERMISSION_DENIED", err.Error())
-		r.logger.Printf("[MCP:POLICY] permission denied: agent=%q scope=%q: %v", id.AgentID, spec.Scope, err)
+		r.logger.Printf("[MCP:POLICY] permission denied: agent=%q scope=%q: %v", sanitizeLog(id.AgentID), sanitizeLog(spec.Scope), sanitizeLog(err.Error()))
 		return nil, fmt.Errorf("permission denied: %w", err)
 	}
 	if err := r.gateway.ScanForInjection(string(rawPayload)); err != nil {
@@ -560,7 +560,6 @@ func (r *Router) HandleToolCall(ctx context.Context, call MCPToolCall, cred any,
 			var scrubbedObj any
 			if json.Unmarshal(scrubbed, &scrubbedObj) == nil {
 				result = scrubbedObj
-				outputBytes = scrubbed
 			}
 		}
 	}

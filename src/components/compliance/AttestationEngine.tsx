@@ -68,7 +68,6 @@ export const AttestationEngine: React.FC = () => {
   const [selectedAttestation, setSelectedAttestation] = useState<AttestationRecord | null>(null);
   const [isGeneratingPackage, setIsGeneratingPackage] = useState(false);
   const [showSignatureDetails, setShowSignatureDetails] = useState(false);
-  const [adinkraEngine] = useState(new AdinkraAlgebraicEngine());
   const { toast } = useToast();
 
   const refreshAttestations = () => {

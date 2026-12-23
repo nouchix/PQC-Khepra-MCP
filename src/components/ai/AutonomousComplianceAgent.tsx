@@ -50,7 +50,7 @@ export const AutonomousComplianceAgent = () => {
     timesSaved: '0h',
     costSavings: '$0'
   });
-  const [isAgentActive, setIsAgentActive] = useState(true);
+  const [isAgentActive] = useState(true);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {

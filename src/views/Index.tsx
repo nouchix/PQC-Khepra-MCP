@@ -50,7 +50,6 @@ const Index = () => {
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
   const { profile, loading: profileLoading, canManageUsers } = useUserProfile();
-  const { currentOrganization, subscription } = useOrganizationContext();
   const { trackFeatureAccess } = useUsageTracker();
 
   useEffect(() => {

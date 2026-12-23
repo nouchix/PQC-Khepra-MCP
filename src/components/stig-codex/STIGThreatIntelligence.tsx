@@ -30,11 +30,10 @@ export const STIGThreatIntelligence = () => {
     aiAnalyses,
     loading,
     correlateThreatIntel,
-    analyzeOptimization,
     generatePredictiveRecommendations
   } = useSTIGCodex(currentOrganization?.id || '');
 
-  const [selectedThreatSources, setSelectedThreatSources] = useState([
+  const [selectedThreatSources] = useState([
     'disa_vulnerability',
     'cve_nvd',
     'mitre_attack'

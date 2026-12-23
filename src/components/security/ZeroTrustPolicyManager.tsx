@@ -39,7 +39,7 @@ interface ZeroTrustPolicy {
 const ZeroTrustPolicyManager = () => {
   const [policies, setPolicies] = useState<ZeroTrustPolicy[]>([]);
   const [loading, setLoading] = useState(false);
-  const [editingPolicy, setEditingPolicy] = useState<ZeroTrustPolicy | null>(null);
+  const [, setEditingPolicy] = useState<ZeroTrustPolicy | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [newPolicy, setNewPolicy] = useState({
     policy_name: '',

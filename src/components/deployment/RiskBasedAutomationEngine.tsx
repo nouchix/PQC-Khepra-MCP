@@ -49,7 +49,7 @@ export const RiskBasedAutomationEngine: React.FC<RiskBasedAutomationEngineProps>
   onDenyAction,
   onExecuteAction
 }) => {
-  const [selectedAction, setSelectedAction] = useState<string | null>(null);
+  const [selectedAction] = useState<string | null>(null);
 
   const getRiskColor = (risk: string) => {
     const colors = {

@@ -32,7 +32,7 @@ interface TestSuite {
 }
 
 export const STIGTestingSuite: React.FC = () => {
-  const [isRunning, setIsRunning] = useState(false);
+  const [isRunning] = useState(false);
   const [selectedSuite, setSelectedSuite] = useState<string | null>(null);
   const { toast } = useToast();
 

@@ -45,10 +45,8 @@ export const CodexSwarmDashboard: React.FC = () => {
     loading,
     error,
     initializeSwarm,
-    orchestrateTask,
     evolveAPI: evolveAPIHook,
     exportChatGPTInstructions,
-    refreshData
   } = useCodexSwarm(currentOrganization?.id || '');
 
   const deployNewAgent = async () => {

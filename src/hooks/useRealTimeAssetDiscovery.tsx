@@ -14,7 +14,7 @@ interface NetworkInfo {
 
 const useRealTimeAssetDiscovery = () => {
   const [discoveredAssets, setDiscoveredAssets] = useState<SecurityAsset[]>([]);
-  const [networkInfo, setNetworkInfo] = useState<NetworkInfo>({});
+  const [networkInfo] = useState<NetworkInfo>({});
   const [isScanning, setIsScanning] = useState(false);
   const [lastScanTime, setLastScanTime] = useState<Date | null>(null);
 

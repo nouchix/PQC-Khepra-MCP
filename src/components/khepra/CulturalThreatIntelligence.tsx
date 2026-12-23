@@ -23,7 +23,6 @@ export const CulturalThreatIntelligence = () => {
   const { threats } = useThreatIntelligence();
   const [loading, setLoading] = useState<boolean>(false);
   const [symbolicAnalysis, setSymbolicAnalysis] = useState<SymbolicThreatAnalysis[]>([]);
-  const [selectedPattern, setSelectedPattern] = useState<string | null>(null);
   const [metrics, setMetrics] = useState<CulturalIntelligenceMetrics>({
     totalPatterns: 0,
     criticalPatterns: 0,

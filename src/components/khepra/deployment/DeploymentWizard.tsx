@@ -78,7 +78,7 @@ export const DeploymentWizard: React.FC<DeploymentWizardProps> = ({
   discoveredAssets = []
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [isDeploying, setIsDeploying] = useState(false);
+  const [isDeploying] = useState(false);
   const [deploymentData, setDeploymentData] = useState<any>({});
   const [showPapyrus, setShowPapyrus] = useState(true);
 

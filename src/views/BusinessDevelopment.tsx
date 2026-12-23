@@ -9,7 +9,6 @@ import { Users, Target, TrendingUp, Building, DollarSign, Calendar, CheckCircle,
 import { PageLayout } from '@/components/PageLayout';
 
 const BusinessDevelopment = () => {
-  const [activePhase, setActivePhase] = useState('Phase 1');
 
   const phases = [
     {

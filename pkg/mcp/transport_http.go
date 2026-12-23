@@ -364,7 +364,7 @@ func (t *httpTransport) handleSSE(w http.ResponseWriter, r *http.Request) {
 	}
 
 	t.logger.Printf("[MCP:SSE] stream opened — session=%s active=%d/%d remote=%s",
-		sessID[:8], int(current), t.config.SSE.MaxConns, sanitizeForLog(extractRemoteAddr(r)))
+		sanitizeForLog(sessID[:8]), int(current), t.config.SSE.MaxConns, sanitizeForLog(extractRemoteAddr(r)))
 
 	pingTick := time.NewTicker(t.config.SSE.PingInterval)
 	defer pingTick.Stop()
@@ -383,7 +383,7 @@ func (t *httpTransport) handleSSE(w http.ResponseWriter, r *http.Request) {
 			// Stream lifetime expired — close gracefully
 			writeEvent("stream-closed", `{"reason":"idle_timeout","reconnect":true}`) //nolint:errcheck
 			t.logger.Printf("[MCP:SSE] stream closed (timeout) — session=%s remote=%s",
-				sessID[:8], sanitizeForLog(extractRemoteAddr(r)))
+				sanitizeForLog(sessID[:8]), sanitizeForLog(extractRemoteAddr(r)))
 			return
 
 		case msg := <-sessCh:
@@ -399,7 +399,7 @@ func (t *httpTransport) handleSSE(w http.ResponseWriter, r *http.Request) {
 		case <-pingTick.C:
 			if !writeEvent("ping", `{}`) {
 				t.logger.Printf("[MCP:SSE] stream closed (client disconnect) — session=%s remote=%s",
-					sessID[:8], sanitizeForLog(extractRemoteAddr(r)))
+					sanitizeForLog(sessID[:8]), sanitizeForLog(extractRemoteAddr(r)))
 				return
 			}
 
@@ -488,7 +488,7 @@ func (t *httpTransport) handleMessage(w http.ResponseWriter, r *http.Request) {
 	select {
 	case sessCh <- respBytes:
 	default:
-		t.logger.Printf("[MCP:SSE] session=%s response channel full — dropping", sessID[:8])
+		t.logger.Printf("[MCP:SSE] session=%s response channel full — dropping", sanitizeForLog(sessID[:8]))
 	}
 
 	w.WriteHeader(http.StatusAccepted)
