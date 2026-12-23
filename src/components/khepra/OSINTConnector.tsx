@@ -32,7 +32,7 @@ interface OSINTFeed {
 export const OSINTConnector = () => {
   const { toast } = useToast();
   const [sources, setSources] = useState<OSINTSource[]>([]);
-  const [feeds, setFeeds] = useState<OSINTFeed[]>([]);
+  const [feeds] = useState<OSINTFeed[]>([]);
   const [syncingAll, setSyncingAll] = useState(false);
 
   useEffect(() => {

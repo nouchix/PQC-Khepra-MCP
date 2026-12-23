@@ -228,7 +228,6 @@ const SimpleBilling = () => {
   const [stats, setStats] = useState<UsageStats>({ scansTotal: null, dagNodes: null, loading: true, error: null });
   const { toast } = useToast();
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetchUsageStats()

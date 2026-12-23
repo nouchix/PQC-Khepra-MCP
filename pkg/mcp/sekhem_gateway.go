@@ -152,7 +152,7 @@ func (s *SekhemDemarcShield) InspectIngress(toolName string, rawArgs json.RawMes
 
 	// ② Poison Null-Byte & UTF-8 Validation (SEKHEM-005)
 	if strings.Contains(rawStr, "\x00") || strings.Contains(rawStr, "\\u0000") || strings.Contains(rawStr, "`0") {
-		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-005: poison null byte detected in %s (FP=%s)", toolName, fp)
+		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-005: poison null byte detected in %s (FP=%s)", sanitizeLog(toolName), fp)
 		return &SekhemVerdict{
 			Allowed:     false,
 			RuleID:      "SEKHEM-005",
@@ -161,7 +161,7 @@ func (s *SekhemDemarcShield) InspectIngress(toolName string, rawArgs json.RawMes
 		}, errors.New("SEKHEM-005: encoding violation")
 	}
 	if !utf8.ValidString(rawStr) {
-		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-005: invalid UTF-8 sequence in %s (FP=%s)", toolName, fp)
+		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-005: invalid UTF-8 sequence in %s (FP=%s)", sanitizeLog(toolName), fp)
 		return &SekhemVerdict{
 			Allowed:     false,
 			RuleID:      "SEKHEM-005",
@@ -172,7 +172,7 @@ func (s *SekhemDemarcShield) InspectIngress(toolName string, rawArgs json.RawMes
 
 	// ③ Path Traversal Guard (SEKHEM-003)
 	if sekhemTraversalPattern.MatchString(rawStr) {
-		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-003: path traversal sequence in %s (FP=%s)", toolName, fp)
+		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-003: path traversal sequence in %s (FP=%s)", sanitizeLog(toolName), fp)
 		return &SekhemVerdict{
 			Allowed:     false,
 			RuleID:      "SEKHEM-003",
@@ -183,7 +183,7 @@ func (s *SekhemDemarcShield) InspectIngress(toolName string, rawArgs json.RawMes
 
 	// ④ SQL Injection Pattern (SEKHEM-001)
 	if sekhemSQLiPattern.MatchString(rawStr) {
-		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-001: SQL injection syntax in %s (FP=%s)", toolName, fp)
+		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-001: SQL injection syntax in %s (FP=%s)", sanitizeLog(toolName), fp)
 		return &SekhemVerdict{
 			Allowed:     false,
 			RuleID:      "SEKHEM-001",
@@ -194,7 +194,7 @@ func (s *SekhemDemarcShield) InspectIngress(toolName string, rawArgs json.RawMes
 
 	// ⑤ Cross-Site Scripting Injection (SEKHEM-002)
 	if sekhemXSSPattern.MatchString(rawStr) {
-		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-002: XSS payload in %s (FP=%s)", toolName, fp)
+		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-002: XSS payload in %s (FP=%s)", sanitizeLog(toolName), fp)
 		return &SekhemVerdict{
 			Allowed:     false,
 			RuleID:      "SEKHEM-002",
@@ -205,7 +205,7 @@ func (s *SekhemDemarcShield) InspectIngress(toolName string, rawArgs json.RawMes
 
 	// ⑥ Indirect Prompt Injection & Jailbreak (SEKHEM-006-PI)
 	if sekhemPromptInjectionPattern.MatchString(rawStr) {
-		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-006-PI: adversarial prompt injection in %s (FP=%s)", toolName, fp)
+		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-006-PI: adversarial prompt injection in %s (FP=%s)", sanitizeLog(toolName), fp)
 		return &SekhemVerdict{
 			Allowed:     false,
 			RuleID:      "SEKHEM-006-PI",
@@ -234,19 +234,19 @@ func (s *SekhemDemarcShield) FilterEgress(toolName string, rawResult []byte) ([]
 	if sekhemPEMKeyRegex.MatchString(filtered) {
 		filtered = sekhemPEMKeyRegex.ReplaceAllString(filtered, "-----BEGIN ENCRYPTED REDACTED KEY-----\n[SEKHEM_PQC_REDACTED]\n-----END ENCRYPTED REDACTED KEY-----")
 		warnings = append(warnings, "SEKHEM-EGR-001: raw private key scrubbed from tool output")
-		s.logger.Printf("[SEKHEM-WAF:EGRESS] Scrubbed raw private key block in %s (FP=%s)", toolName, fp)
+		s.logger.Printf("[SEKHEM-WAF:EGRESS] Scrubbed raw private key block in %s (FP=%s)", sanitizeLog(toolName), fp)
 	}
 
 	if sekhemEgressSecretRegex.MatchString(filtered) {
 		filtered = sekhemEgressSecretRegex.ReplaceAllString(filtered, `$1[SEKHEM_REDACTED]$4`)
 		warnings = append(warnings, "SEKHEM-EGR-001: credential / token value scrubbed from tool output")
-		s.logger.Printf("[SEKHEM-WAF:EGRESS] Scrubbed credential field in %s (FP=%s)", toolName, fp)
+		s.logger.Printf("[SEKHEM-WAF:EGRESS] Scrubbed credential field in %s (FP=%s)", sanitizeLog(toolName), fp)
 	}
 
 	// ⑨ Tool Output Prompt Hijack Filter (SEKHEM-EGR-002)
 	if sekhemEgressPromptHijackRegex.MatchString(filtered) {
 		warnings = append(warnings, "SEKHEM-EGR-002: upstream output contains potential prompt hijack directive — review with caution")
-		s.logger.Printf("[SEKHEM-WAF:EGRESS] WARNING: tool %s output contains prompt override pattern (FP=%s)", toolName, fp)
+		s.logger.Printf("[SEKHEM-WAF:EGRESS] WARNING: tool %s output contains prompt override pattern (FP=%s)", sanitizeLog(toolName), fp)
 	}
 
 	return []byte(filtered), warnings, fp

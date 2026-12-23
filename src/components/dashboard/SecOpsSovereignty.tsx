@@ -46,8 +46,6 @@ const SecOpsSovereignty = () => {
                         <svg className="w-full h-full">
                             {/* Draw edges */}
                             {dagData?.edges?.map((edge: any, i: number) => {
-                                const sourceNode = dagData.nodes.find((n: any) => n.id === edge.source);
-                                const targetNode = dagData.nodes.find((n: any) => n.id === edge.target);
                                 const x1 = (i * 200) + 100;
                                 const y1 = 100;
                                 const x2 = ((i + 1) * 200) + 100;

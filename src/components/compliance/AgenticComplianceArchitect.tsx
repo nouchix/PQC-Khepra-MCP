@@ -90,7 +90,7 @@ export const AgenticComplianceArchitect: React.FC = () => {
   const [activeMode, setActiveMode] = useState<string>('observe');
   const [controlGaps, setControlGaps] = useState<ControlGap[]>([]);
   const [capabilities, setCapabilities] = useState<AgentCapability[]>([]);
-  const [overallCompliance, setOverallCompliance] = useState(78);
+  const [overallCompliance] = useState(78);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 

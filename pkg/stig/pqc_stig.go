@@ -682,6 +682,11 @@ func scanSourceForPresence(dir string, patterns []string) []string {
 
 // scanDirForPatterns searches a directory (non-recursively, just docs) for patterns.
 func scanDirForPatterns(dir string, patterns []string) bool {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return false
+	}
+	defer root.Close()
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return false
@@ -690,7 +695,7 @@ func scanDirForPatterns(dir string, patterns []string) bool {
 		if e.IsDir() {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		data, err := root.ReadFile(e.Name())
 		if err != nil {
 			continue
 		}

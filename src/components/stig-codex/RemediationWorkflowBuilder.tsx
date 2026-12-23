@@ -48,7 +48,7 @@ export const RemediationWorkflowBuilder = () => {
   const [executions, setExecutions] = useState<RemediationExecution[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [editingWorkflow, setEditingWorkflow] = useState<RemediationWorkflow | null>(null);
+  const [, setEditingWorkflow] = useState<RemediationWorkflow | null>(null);
   const [activeTab, setActiveTab] = useState('workflows');
   const { currentOrganization } = useOrganizationContext();
   const { toast } = useToast();

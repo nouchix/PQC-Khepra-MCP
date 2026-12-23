@@ -154,7 +154,7 @@ func (l *DoDLogger) logBothCtx(ctx context.Context, level slog.Level, msg string
 	}, args...)
 
 	// Write to stdout (redacted per RedactLevel)
-	l.stdout.LogAttrs(ctx, level, msg, argsToAttrs(enhancedArgs)...)
+	l.stdout.LogAttrs(ctx, level, SanitizeForLog(msg), argsToAttrs(enhancedArgs)...)
 
 	// Write to DAG (full details, no redaction)
 	l.writeToDag(level, msg, enhancedArgs...)

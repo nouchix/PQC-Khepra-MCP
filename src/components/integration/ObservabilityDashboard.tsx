@@ -28,7 +28,7 @@ interface TraceData {
 export const ObservabilityDashboard = () => {
   const [metrics, setMetrics] = useState<MetricData[]>([]);
   const [traces, setTraces] = useState<TraceData[]>([]);
-  const [alerts, setAlerts] = useState([
+  const [alerts] = useState([
     { id: 1, type: 'latency', message: 'API latency spike detected', severity: 'warning', time: '2 min ago' },
     { id: 2, type: 'error', message: 'Error rate threshold exceeded', severity: 'critical', time: '5 min ago' },
     { id: 3, type: 'throughput', message: 'Throughput degradation', severity: 'info', time: '8 min ago' }

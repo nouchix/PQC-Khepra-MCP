@@ -24,7 +24,6 @@ export const STIGCodexDashboard: React.FC<STIGCodexDashboardProps> = (props) => 
     agents,
     driftEvents,
     threatCorrelations,
-    aiAnalyses,
     loading,
     error,
     lastUpdated,

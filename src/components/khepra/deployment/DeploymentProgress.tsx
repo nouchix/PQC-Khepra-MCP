@@ -129,7 +129,7 @@ export const DeploymentProgress: React.FC<DeploymentProgressProps> = ({
     addLog('No infrastructure changes were made.');
   };
 
-  const getStepDetails = (stepId: string): string[] => {
+  const _getStepDetails = (stepId: string): string[] => {
     switch (stepId) {
       case 'initialization':
         return [

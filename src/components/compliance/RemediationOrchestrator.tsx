@@ -75,7 +75,7 @@ const pendingPlaybooks: RemediationPlaybook[] = [];
 export const RemediationOrchestrator: React.FC = () => {
   const [playbooks, setPlaybooks] = useState<RemediationPlaybook[]>(pendingPlaybooks);
   const [executions, setExecutions] = useState<RemediationExecution[]>([]);
-  const [selectedPlaybook, setSelectedPlaybook] = useState<RemediationPlaybook | null>(null);
+  const [, setSelectedPlaybook] = useState<RemediationPlaybook | null>(null);
   const [approvalQueue, setApprovalQueue] = useState<RemediationExecution[]>([]);
   const { toast } = useToast();
 

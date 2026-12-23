@@ -194,7 +194,7 @@ export const useIntegrations = () => {
     return configuredIntegrations;
   };
 
-  const markIntegrationConnected = (integrationId: string) => {
+  const _markIntegrationConnected = (integrationId: string) => {
     setIntegrations(prev => prev.map(int => int.id === integrationId ? { ...int, status: 'CONNECTED', last_sync: new Date().toISOString() } : int));
   };
 

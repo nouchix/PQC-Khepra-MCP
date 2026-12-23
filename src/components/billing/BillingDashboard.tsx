@@ -24,7 +24,6 @@ const BillingDashboard = () => {
     checkSubscription 
   } = useSubscription();
   const { toast } = useToast();
-  const { trialStatus, loading: trialLoading } = useTrialStatus();
 
   const [contactOpen, setContactOpen] = useState(false);
 

@@ -34,7 +34,7 @@ interface SecurityControl {
 
 export const ComplianceSecurityEnhancement = () => {
   const { toast } = useToast();
-  const [frameworks, setFrameworks] = useState<ComplianceFramework[]>([
+  const [frameworks] = useState<ComplianceFramework[]>([
     {
       id: 'soc2-type2',
       name: 'SOC 2 Type II',

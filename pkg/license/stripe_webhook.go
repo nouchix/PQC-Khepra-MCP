@@ -23,6 +23,8 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+
+	khlog "github.com/nouchix/PQC-Khepra-MCP/pkg/logging"
 	"strings"
 	"sync"
 	"time"
@@ -196,7 +198,7 @@ func StripeWebhookGinHandler(deps *StripePipelineDeps) gin.HandlerFunc {
 			return
 		}
 
-		log.Printf("[STRIPE-EVENT] Received %s (ID: %s)", event.Type, event.ID)
+		log.Printf("[STRIPE-EVENT] Received %s (ID: %s)", khlog.SanitizeForLog(event.Type), khlog.SanitizeForLog(event.ID))
 
 		switch event.Type {
 		case "checkout.session.completed", "checkout.session.async_payment_succeeded":
@@ -210,12 +212,12 @@ func StripeWebhookGinHandler(deps *StripePipelineDeps) gin.HandlerFunc {
 				if errors.Is(err, ErrPaymentNotSettled) {
 					// Async payment methods complete checkout before the money
 					// arrives; fulfillment happens on async_payment_succeeded.
-					log.Printf("[STRIPE] session %s not paid yet: %v", session.ID, err)
+					log.Printf("[STRIPE] session %s not paid yet: %v", khlog.SanitizeForLog(session.ID), err)
 					c.JSON(http.StatusOK, gin.H{"received": true, "status": "awaiting_payment"})
 					return
 				}
 				processedEvents.release(event.ID) // let Stripe's retry try again
-				log.Printf("[FULFILLMENT-ERR] Error processing checkout session %s: %v", session.ID, err)
+				log.Printf("[FULFILLMENT-ERR] Error processing checkout session %s: %v", khlog.SanitizeForLog(session.ID), err)
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "processing_failed"})
 				return
 			}
@@ -223,12 +225,12 @@ func StripeWebhookGinHandler(deps *StripePipelineDeps) gin.HandlerFunc {
 		case "customer.subscription.deleted":
 			var sub StripeSubscription
 			if err := json.Unmarshal(event.Data.Object, &sub); err == nil {
-				log.Printf("[REVOCATION] Stripe subscription deleted: %s for customer %s", sub.ID, sub.Customer)
+				log.Printf("[REVOCATION] Stripe subscription deleted: %s for customer %s", khlog.SanitizeForLog(sub.ID), khlog.SanitizeForLog(sub.Customer))
 				recordRevocationInDAG(sub.Customer, sub.ID, "subscription_deleted_in_stripe", deps)
 			}
 
 		default:
-			log.Printf("[STRIPE] Ignored event type: %s", event.Type)
+			log.Printf("[STRIPE] Ignored event type: %s", khlog.SanitizeForLog(event.Type))
 		}
 
 		c.JSON(http.StatusOK, gin.H{"received": true, "status": "processed"})
@@ -353,7 +355,7 @@ func processCheckoutSession(session *StripeCheckoutSession, deps *StripePipeline
 			return fmt.Errorf("checkout %s: Stripe price %q is not mapped to a product (set %s)", session.ID, item.Price.ID, StripePriceTiersEnv)
 		}
 		if product == productAdvisory {
-			log.Printf("[FULFILLMENT] %s purchased Remediation Advisory (%s); a service engagement, no license is issued", email, item.Price.ID)
+			log.Printf("[FULFILLMENT] %s purchased Remediation Advisory (%s); a service engagement, no license is issued", khlog.SanitizeForLog(email), khlog.SanitizeForLog(item.Price.ID))
 			continue
 		}
 		licensed = true
@@ -458,7 +460,7 @@ func processCheckoutSession(session *StripeCheckoutSession, deps *StripePipeline
 		log.Printf("[FULFILLMENT-WARN] Email dispatch error: %v", err)
 	}
 
-	log.Printf("[FULFILLMENT-SUCCESS] Minted %s license for %s (%d seats) | DAG Anchor: %s", highestTier, email, totalSeats, dagAnchor)
+	log.Printf("[FULFILLMENT-SUCCESS] Minted %s license for %s (%d seats) | DAG Anchor: %s", khlog.SanitizeForLog(highestTier), khlog.SanitizeForLog(email), totalSeats, khlog.SanitizeForLog(dagAnchor))
 	return nil
 }
 
@@ -573,7 +575,7 @@ func processSTIGViewerTopup(session *StripeCheckoutSession, credits int, deps *S
 			_ = node.Sign(deps.MasterPriv)
 		}
 		_ = deps.DAGStore.Add(node, []string{})
-		log.Printf("[DAG] Attested STIGViewer credit top-up for %s (+%d credits) | Node: %s", email, credits, node.ID)
+		log.Printf("[DAG] Attested STIGViewer credit top-up for %s (+%d credits) | Node: %s", khlog.SanitizeForLog(email), credits, khlog.SanitizeForLog(node.ID))
 	}
 
 	// Dispatch top-up confirmation email
@@ -582,7 +584,7 @@ func processSTIGViewerTopup(session *StripeCheckoutSession, credits int, deps *S
 		portalURL = "https://billing.stripe.com/p/login/00w00j5nYdZwcZB73t9ws00"
 	}
 	_ = SendTopupConfirmationEmail(email, name, credits, totalQuota, portalURL)
-	log.Printf("[FULFILLMENT-SUCCESS] Successfully topped up +%d STIGViewer credits for %s (Quota: %d)", credits, email, totalQuota)
+	log.Printf("[FULFILLMENT-SUCCESS] Successfully topped up +%d STIGViewer credits for %s (Quota: %d)", credits, khlog.SanitizeForLog(email), totalQuota)
 	return nil
 }
 

@@ -26,7 +26,6 @@ export const OrganizationSwitcher = () => {
     organizations, 
     currentOrganization, 
     switchOrganization,
-    subscription 
   } = useOrganization();
 
   const handleSelect = (organizationId: string) => {

@@ -50,10 +50,10 @@ export const DeploymentOrchestrator: React.FC<DeploymentOrchestratorProps> = ({
   const [deploymentPlan, setDeploymentPlan] = useState<DeploymentPlan | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [currentTaskIndex, setCurrentTaskIndex] = useState(0);
+  const [, setCurrentTaskIndex] = useState(0);
   const [overallProgress, setOverallProgress] = useState(0);
   const [executionLogs, setExecutionLogs] = useState<string[]>([]);
-  const [startTime, setStartTime] = useState<Date | null>(null);
+  const [, setStartTime] = useState<Date | null>(null);
 
   // Generate deployment plan based on vector and assets
   useEffect(() => {
@@ -257,8 +257,6 @@ export const DeploymentOrchestrator: React.FC<DeploymentOrchestratorProps> = ({
     });
   };
 
-  const topologicalSort = (tasks: DeploymentTask[]): DeploymentTask[] => {
-    const result: DeploymentTask[] = [];
     const visited = new Set<string>();
     const visiting = new Set<string>();
     

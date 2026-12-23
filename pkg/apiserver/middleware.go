@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	khlog "github.com/nouchix/PQC-Khepra-MCP/pkg/logging"
 )
 
 // wafHandler is satisfied by *sekhem.WAFShield.
@@ -151,11 +152,11 @@ func LoggingMiddleware() gin.HandlerFunc {
 		}
 
 		log.Printf("[API] %s %s %d %v %s",
-			method,
-			path,
+			khlog.SanitizeForLog(method),
+			khlog.SanitizeForLog(path),
 			statusCode,
 			latency,
-			clientIP,
+			khlog.SanitizeForLog(clientIP),
 		)
 	}
 }

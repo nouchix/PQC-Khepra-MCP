@@ -30,7 +30,7 @@ interface DeviceAssessment {
 const ZeroTrustDeviceAssessment = () => {
   const [assessments, setAssessments] = useState<DeviceAssessment[]>([]);
   const [currentDeviceAssessment, setCurrentDeviceAssessment] = useState<DeviceAssessment | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [assessing, setAssessing] = useState(false);
 
   const { toast } = useToast();

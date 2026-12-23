@@ -23,7 +23,6 @@ const ReferralProgram = () => {
     completedReferrals: 0,
     pendingRewards: 0
   });
-  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
 

@@ -53,7 +53,7 @@ export const POAMGenerator = () => {
     avg_completion_percentage: 0
   });
   const [generating, setGenerating] = useState(false);
-  const [selectedFramework, setSelectedFramework] = useState<string>('');
+  const [selectedFramework] = useState<string>('');
   const { toast } = useToast();
 
   useEffect(() => {

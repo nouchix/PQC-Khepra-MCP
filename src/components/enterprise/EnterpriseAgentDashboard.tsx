@@ -18,9 +18,7 @@ import SpecializedAgentTemplates from './SpecializedAgentTemplates';
 const EnterpriseAgentDashboard: React.FC = () => {
   const { 
     agents, 
-    loading, 
     createAgent, 
-    updateAgent, 
     executeAgentAction,
     getAgentPerformance,
     promoteAgent,

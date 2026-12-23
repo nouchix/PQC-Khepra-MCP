@@ -13,7 +13,7 @@ export const UnifiedAdminConsole = () => {
   const [moduleStatus, setModuleStatus] = useState<any[]>([]);
   const [systemResources, setSystemResources] = useState<any[]>([]);
   const [securityPolicies, setSecurityPolicies] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const { currentOrganization } = useOrganization();
   const { toast } = useToast();
 

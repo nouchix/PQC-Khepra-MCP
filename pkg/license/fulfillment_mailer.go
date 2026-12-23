@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"os"
 	"time"
+
+	khlog "github.com/nouchix/PQC-Khepra-MCP/pkg/logging"
 )
 
 // FulfillmentDetails contains all parameters necessary to deliver an order.
@@ -41,7 +43,7 @@ type ResendEmailPayload struct {
 func SendFulfillmentEmail(details FulfillmentDetails) error {
 	apiKey := os.Getenv("RESEND_API_KEY")
 	if apiKey == "" {
-		log.Printf("[FULFILLMENT] Warning: RESEND_API_KEY is not set. Skipping email delivery for %s", details.CustomerEmail)
+		log.Printf("[FULFILLMENT] Warning: RESEND_API_KEY is not set. Skipping email delivery for %s", khlog.SanitizeForLog(details.CustomerEmail))
 		return nil
 	}
 
@@ -103,7 +105,7 @@ func SendFulfillmentEmail(details FulfillmentDetails) error {
 			if err2 == nil {
 				defer fallbackResp.Body.Close()
 				if fallbackResp.StatusCode < 400 {
-					log.Printf("[FULFILLMENT] Fallback email dispatched successfully to %s", details.CustomerEmail)
+					log.Printf("[FULFILLMENT] Fallback email dispatched successfully to %s", khlog.SanitizeForLog(details.CustomerEmail))
 					return nil
 				}
 				fbBody, _ := io.ReadAll(fallbackResp.Body)
@@ -113,7 +115,7 @@ func SendFulfillmentEmail(details FulfillmentDetails) error {
 		return fmt.Errorf("resend email dispatch failed with status %d: %s", resp.StatusCode, string(body))
 	}
 
-	log.Printf("[FULFILLMENT] License fulfillment email dispatched successfully to %s (Tier: %s)", details.CustomerEmail, details.Tier)
+	log.Printf("[FULFILLMENT] License fulfillment email dispatched successfully to %s (Tier: %s)", khlog.SanitizeForLog(details.CustomerEmail), khlog.SanitizeForLog(details.Tier))
 	return nil
 }
 
@@ -389,7 +391,7 @@ SecRed Knowledge Inc. (operating as NouchiX) • SDVOSB • USPTO #73565085
 func SendTopupConfirmationEmail(customerEmail, customerName string, addedCredits, newTotal int, portalURL string) error {
 	apiKey := os.Getenv("RESEND_API_KEY")
 	if apiKey == "" {
-		log.Printf("[FULFILLMENT] Warning: RESEND_API_KEY not set. Skipping topup email for %s", customerEmail)
+		log.Printf("[FULFILLMENT] Warning: RESEND_API_KEY not set. Skipping topup email for %s", khlog.SanitizeForLog(customerEmail))
 		return nil
 	}
 
@@ -468,6 +470,6 @@ SecRed Knowledge Inc. (operating as NouchiX) • STIGViewer Tokenomics Engine �
 		return fmt.Errorf("resend topup email failed with status %d: %s", resp.StatusCode, string(body))
 	}
 
-	log.Printf("[FULFILLMENT] Topup confirmation email dispatched to %s (+%d credits)", customerEmail, addedCredits)
+	log.Printf("[FULFILLMENT] Topup confirmation email dispatched to %s (+%d credits)", khlog.SanitizeForLog(customerEmail), addedCredits)
 	return nil
 }

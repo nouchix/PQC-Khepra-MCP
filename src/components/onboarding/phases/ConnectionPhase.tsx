@@ -11,8 +11,8 @@ interface ConnectionPhaseProps {
 }
 
 export function ConnectionPhase({ discoveryResults, onComplete }: ConnectionPhaseProps) {
-  const [connecting, setConnecting] = useState(false);
-  const [connected, setConnected] = useState(false);
+  const [connecting] = useState(false);
+  const [connected] = useState(false);
 
   const provider = discoveryResults.cloud.provider;
   const isKnownProvider = ['aws', 'azure', 'gcp'].includes(provider);

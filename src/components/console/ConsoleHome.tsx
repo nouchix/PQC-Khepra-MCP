@@ -23,10 +23,10 @@ export const ConsoleHome: React.FC = () => {
   const { trackEvent, analytics: _analytics } = useWorkflowAnalytics();
   const [isExecutiveMode, setIsExecutiveMode] = useState(false);
   const [currentView, setCurrentView] = useState('home');
-  const [assetStats, setAssetStats] = useState<any>(null);
-  const [isLoadingStats, setIsLoadingStats] = useState(true);
+  const [assetStats] = useState<any>(null);
+  const [isLoadingStats] = useState(true);
   
-  const [metrics, setMetrics] = useState({
+  const [metrics] = useState({
     systemHealth: 0, // Real data needed
     activeThreats: 0, // Real data needed  
     blockedAttacks: 0, // Real data needed

@@ -17,6 +17,7 @@ import (
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/asaf"
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/auth"
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/license"
+	khlog "github.com/nouchix/PQC-Khepra-MCP/pkg/logging"
 	mcp "github.com/nouchix/PQC-Khepra-MCP/pkg/mcp/legacy"
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/sekhem"
 )
@@ -533,7 +534,7 @@ func (s *Server) checkOrganizationAccess(apiKey string, requestedOrgID string) (
 	// Verify that the license is bound to the requested organization
 	if status.Organization != requestedOrgID && status.Organization != "GLOBAL_ADMIN" {
 		log.Printf("[RBAC] Access denied: Client (Org: %s) attempted to access Org: %s",
-			status.Organization, requestedOrgID)
+			khlog.SanitizeForLog(status.Organization), khlog.SanitizeForLog(requestedOrgID))
 		return false, nil
 	}
 

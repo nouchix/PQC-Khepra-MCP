@@ -22,7 +22,6 @@ export const STIGTrustedRegistry = () => {
     trustedConfigurations,
     aiVerifications,
     loading,
-    getTrustedConfigurations,
     verifyWithAI,
     searchConfigurations
   } = useSTIGCodex(currentOrganization?.id || '');

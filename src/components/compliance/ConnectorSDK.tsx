@@ -123,10 +123,10 @@ const connectorTemplates: ConnectorTemplate[] = [
 
 export const ConnectorSDK: React.FC = () => {
   const [connectors, setConnectors] = useState<Connector[]>(pendingConnectors);
-  const [templates, setTemplates] = useState<ConnectorTemplate[]>(connectorTemplates);
-  const [selectedConnector, setSelectedConnector] = useState<Connector | null>(null);
-  const [showAddConnector, setShowAddConnector] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<ConnectorTemplate | null>(null);
+  const [templates] = useState<ConnectorTemplate[]>(connectorTemplates);
+  const [, setSelectedConnector] = useState<Connector | null>(null);
+  const [, setShowAddConnector] = useState(false);
+  const [, setSelectedTemplate] = useState<ConnectorTemplate | null>(null);
   const [isTestingConnection, setIsTestingConnection] = useState(false);
   // Learning Mode: shown when a test fails for connectors that allow it
   const [learningConnectorId, setLearningConnectorId] = useState<string | null>(null);

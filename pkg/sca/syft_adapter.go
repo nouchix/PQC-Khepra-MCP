@@ -327,17 +327,16 @@ func extractSyftMetadataFromSBOM(s *sbom.SBOM) *ScannerMetadata {
 // computeLockfileChecksum computes a combined SHA-256 of all lockfiles found
 // in the project directory. Returns empty string if none found (no caching).
 func (a *SyftAdapter) computeLockfileChecksum(projectDir string) string {
+	root, err := os.OpenRoot(projectDir)
+	if err != nil {
+		return ""
+	}
+	defer root.Close()
 	h := sha256.New()
 	found := false
 
 	for _, name := range lockfileNames {
-		cleanBase := filepath.Clean(projectDir)
-		path := filepath.Clean(filepath.Join(cleanBase, name))
-		rel, err := filepath.Rel(cleanBase, path)
-		if err != nil || strings.HasPrefix(rel, "..") || strings.Contains(rel, "..") {
-			continue // skip any path that escaped projectDir
-		}
-		data, err := os.ReadFile(path)
+		data, err := root.ReadFile(name)
 		if err != nil {
 			continue
 		}

@@ -1387,7 +1387,7 @@ async function sendChat(){
       modelEl.textContent="offline";
     }
   }catch(err){
-    thinkEl.innerHTML="<span style='color:var(--red)'>[ERR] "+String(err)+"</span>";
+    thinkEl.innerHTML="<span style='color:var(--red)'>[ERR] "+escapeHTML(String(err))+"</span>";
   }finally{
     inp.disabled=false;inp.focus();
   }

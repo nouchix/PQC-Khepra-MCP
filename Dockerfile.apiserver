@@ -10,7 +10,7 @@
 #     ghcr.io/nouchix/sekhem-gateway:latest
 
 # ── Stage 1: Build ──────────────────────────────────────────────────────────
-FROM golang:1.27.4-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 
 WORKDIR /src
 
@@ -43,7 +43,7 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
 # ── Stage 2: Runtime ────────────────────────────────────────────────────────
 FROM alpine:3.21
 
-RUN apk add --no-cache ca-certificates tzdata curl
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata curl
 
 # Non-root execution (UID 1001, GID 0 for OpenShift compatibility)
 RUN addgroup -S khepra && adduser -S -u 1001 -G khepra khepra

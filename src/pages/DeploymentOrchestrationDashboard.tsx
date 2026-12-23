@@ -34,14 +34,10 @@ const DeploymentOrchestrationDashboard = () => {
   const {
     connection,
     recentTransformations,
-    isLoading: kipLoading,
-    syncCulturalTransformations
   } = useKipConnection();
 
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
-  const [showOSINT, setShowOSINT] = useState(false);
-  const [showConfig, setShowConfig] = useState(false);
   const [terminalOutput, setTerminalOutput] = useState<string[]>([
     '🛡️ KHEPRA Protocol Deployment Orchestration Console',
     '📡 Initializing secure communication channels...',

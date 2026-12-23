@@ -66,7 +66,6 @@ export const EnterpriseAuthManager = () => {
     }
   ]);
 
-  const [selectedProvider, setSelectedProvider] = useState<AuthProvider | null>(null);
 
   const toggleProvider = (id: string) => {
     setProviders(prev => prev.map(provider => 

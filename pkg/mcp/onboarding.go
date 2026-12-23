@@ -480,7 +480,12 @@ func checkSecurityHeaders(host string) ([]ScanFinding, float64, bool) {
 		},
 	}
 
-	resp, err := client.Head(u.String())
+	safeTarget := (&url.URL{
+		Scheme: "https",
+		Host:   hostname,
+		Path:   u.Path,
+	}).String()
+	resp, err := client.Head(safeTarget)
 	if err != nil {
 		// Host unreachable over HTTPS — API8:2023 Security Misconfiguration
 		findings = append(findings, ScanFinding{

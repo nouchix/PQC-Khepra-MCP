@@ -40,13 +40,10 @@ export default function DoD() {
   // STIG-Codex hook
   const {
     complianceScore,
-    complianceBreakdown,
-    riskAnalysis,
     agents,
     driftEvents,
     threatCorrelations,
     loading: codexLoading,
-    error: codexError,
     initializeMonitoring,
     refreshAllData
   } = useSTIGCodex(organizationId);
