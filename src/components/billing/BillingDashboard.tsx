@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Crown, Zap, Building2, RefreshCw, CheckCircle, CreditCard, BarChart3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useTrialStatus } from "@/hooks/useTrialStatus";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useState } from "react";
 import ContactSalesDialog from "@/components/billing/ContactSalesDialog";

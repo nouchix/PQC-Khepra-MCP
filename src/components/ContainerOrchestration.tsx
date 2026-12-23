@@ -3,8 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
-import { Button } from "@/components/ui/button";
-import { Container, CheckCircle, RefreshCw } from "lucide-react";
+import { Container, CheckCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrganization } from "@/hooks/useOrganization";
 import { useToast } from "@/hooks/use-toast";

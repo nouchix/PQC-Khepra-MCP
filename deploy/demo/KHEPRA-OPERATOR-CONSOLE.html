@@ -600,8 +600,7 @@ DAG_signature,${sig()}
     frame_index:i,tool:n.label,type:n.type,
     outcome:"OutcomeSuccess",dag_node_id:n.hash,
     frame_hash:hash(),signature:sig(),timestamp:ts_now
-  })).join("
-");
+  })).join("\n");
   folder.file("06-spd-flight-log.ndjson",flightLines);
   await dl(180);
 

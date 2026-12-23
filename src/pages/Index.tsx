@@ -26,7 +26,6 @@ import { RealTimeMetrics } from "@/components/RealTimeMetrics";
 
 import { IndustryIntegrationHub } from "@/components/integrations/IndustryIntegrationHub";
 
-import { useOrganizationContext } from "@/components/OrganizationProvider";
 import { ThreatFeedManager } from "@/components/ThreatFeedManager";
 import { AIThreatAnalyzer } from "@/components/AIThreatAnalyzer";
 import { AlertDashboard } from "@/components/AlertDashboard";
