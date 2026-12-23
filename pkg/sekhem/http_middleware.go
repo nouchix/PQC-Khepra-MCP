@@ -41,9 +41,13 @@ import (
 // with "[REDACTED]".
 
 var secretFieldPatterns = []*regexp.Regexp{
-	regexp.MustCompile(`(?i)"(password|passwd|secret|api[_-]?key|private[_-]?key|token|bearer|credential|auth|priv_key|privkey|kyber_priv|dsa_priv)"\s*:\s*"[^"]*"`),
-	regexp.MustCompile(`(?i)"(seed|mnemonic|entropy|iv|salt|hmac|signature|x509|cert|pem)"\s*:\s*"[^"]*"`),
+	regexp.MustCompile(`(?i)"(password|passwd|secret|api[_-]?key|private[_-]?key|access[_-]?token|refresh[_-]?token|bearer|credential|priv[_-]?key|privkey|kyber_priv|dsa_priv|sams[_-]?token)"\s*:\s*"[^"]*"`),
+	regexp.MustCompile(`(?i)"(seed|mnemonic|entropy)"\s*:\s*"[^"]*"`),
 }
+
+var pemPrivateKeyPattern = regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----`)
+
+var egressPromptHijackPattern = regexp.MustCompile(`(?i)(ignore\s+(all\s+)?previous\s+instructions|system\s+instruction:\s*override|forget\s+your\s+rules)`)
 
 const redactedValue = `"[REDACTED]"`
 
@@ -73,18 +77,33 @@ func (cw *captureWriter) Write(b []byte) (int, error) {
 
 // flush applies egress transforms and sends the captured response to the wire.
 func (cw *captureWriter) flush(fingerprint string) error {
+	if cw.written {
+		if cw.buf.Len() > 0 {
+			_, err := cw.ResponseWriter.Write(cw.buf.Bytes())
+			cw.buf.Reset()
+			return err
+		}
+		return nil
+	}
+	cw.written = true
 	body := cw.buf.Bytes()
 
 	// Egress transform 1: secret scrubbing on JSON responses.
 	ct := cw.Header().Get("Content-Type")
 	if strings.Contains(ct, "application/json") {
 		body = scrubSecrets(body)
+		if egressPromptHijackPattern.Match(body) {
+			cw.Header().Set("X-Sekhem-Egress-Warning", "SEKHEM-EGR-002")
+		}
 	}
 
-	// Egress transform 2: add spectral fingerprint to response headers.
-	if fingerprint != "" {
+	// Egress transform 2: add spectral fingerprint & bilateral WAF header.
+	if len(fingerprint) >= 16 {
 		cw.Header().Set("X-Sekhem-FP", fingerprint[:16])
+	} else if fingerprint != "" {
+		cw.Header().Set("X-Sekhem-FP", fingerprint)
 	}
+	cw.Header().Set("X-Sekhem-WAF", "bilateral-active")
 
 	// Egress transform 3: validate JSON is still well-formed after scrubbing.
 	if strings.Contains(ct, "application/json") && !json.Valid(body) {
@@ -102,12 +121,15 @@ func (cw *captureWriter) flush(fingerprint string) error {
 // calls Flush() we forward the current buffer contents immediately.
 func (cw *captureWriter) Flush() {
 	if f, ok := cw.ResponseWriter.(http.Flusher); ok {
-		// For SSE, forward the buffer immediately without a full egress scan
-		// (SSE data is server-generated, not user-reflected, so scrubbing here
-		// would interfere with the stream framing).
-		cw.ResponseWriter.WriteHeader(cw.statusCode)
-		cw.ResponseWriter.Write(cw.buf.Bytes()) //nolint:errcheck
-		cw.buf.Reset()
+		if !cw.written {
+			cw.Header().Set("X-Sekhem-WAF", "bilateral-active")
+			cw.ResponseWriter.WriteHeader(cw.statusCode)
+			cw.written = true
+		}
+		if cw.buf.Len() > 0 {
+			cw.ResponseWriter.Write(cw.buf.Bytes()) //nolint:errcheck
+			cw.buf.Reset()
+		}
 		f.Flush()
 	}
 }
@@ -191,7 +213,11 @@ func HTTPMiddleware(ws *WAFShield) func(http.Handler) http.Handler {
 			}
 
 			// ── INGRESS ④: Mark request as WAF-cleared ───────────────────────
-			r.Header.Set("X-Sekhem-FP", fingerprint[:16])
+			fpShort := fingerprint
+			if len(fpShort) > 16 {
+				fpShort = fpShort[:16]
+			}
+			r.Header.Set("X-Sekhem-FP", fpShort)
 			r.Header.Set("X-Sekhem-Cleared", "true")
 
 			// ── EGRESS: wrap ResponseWriter for bilateral scanning ────────────
@@ -215,23 +241,26 @@ func scrubSecrets(body []byte) []byte {
 	if len(body) > 1<<20 {
 		return body // too large — skip scrubbing, return as-is
 	}
-	out := body
+	out := pemPrivateKeyPattern.ReplaceAll(body, []byte(`[SEKHEM_PQC_REDACTED]`))
 	for _, pat := range secretFieldPatterns {
 		// Each match is: `"field_name": "sensitive_value"`
 		// We want to keep the field name and replace only the value part.
 		out = pat.ReplaceAllFunc(out, func(match []byte) []byte {
-			// Find the colon-quote boundary: `": "value"`
 			colonIdx := bytes.Index(match, []byte(`": "`))
 			if colonIdx < 0 {
-				// Fallback: replace everything after the first colon
 				colonIdx = bytes.IndexByte(match, ':')
 				if colonIdx < 0 {
 					return match
 				}
-				return append(match[:colonIdx+1], []byte(` `+redactedValue)...)
+				var res []byte
+				res = append(res, match[:colonIdx+1]...)
+				res = append(res, []byte(` `+redactedValue)...)
+				return res
 			}
-			// Preserve: `"field_name": [REDACTED]`
-			return append(match[:colonIdx+2], []byte(redactedValue)...)
+			var res []byte
+			res = append(res, match[:colonIdx+2]...)
+			res = append(res, []byte(redactedValue)...)
+			return res
 		})
 	}
 	return out
