@@ -257,6 +257,8 @@ export const DeploymentOrchestrator: React.FC<DeploymentOrchestratorProps> = ({
     });
   };
 
+  const _topologicalSort = (tasks: DeploymentTask[]): DeploymentTask[] => {
+    const result: DeploymentTask[] = [];
     const visited = new Set<string>();
     const visiting = new Set<string>();
     

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useNavigate } from 'react-router-dom';
+import { Shield, Zap, CheckCircle, AlertTriangle, XCircle, Lock, ArrowRight } from 'lucide-react';
 
 // ── Live scan via PQC-Khepra-MCP on mcp.souhimbou.ai ──────────────────────────
 

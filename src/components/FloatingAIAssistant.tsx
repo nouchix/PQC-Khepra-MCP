@@ -5,6 +5,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
+import { 
+  Bot, 
+  X, 
+  Send, 
+  Minimize2, 
+  Maximize2,
+  User,
+  Loader2,
+  Sparkles
+} from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOrganizationContext } from '@/components/OrganizationProvider';
 import { supabase } from '@/integrations/supabase/client';
