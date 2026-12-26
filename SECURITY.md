@@ -27,6 +27,8 @@ This kernel relies on NIST post-quantum cryptographic standards:
 
 If you discover a security vulnerability in this open-source repository:
 
-1. **Email Disclosures**: Send vulnerability details to `security@souhimbou.ai` / `security@nouchix.com`.
+1. **Email Disclosures**: Send vulnerability details to `security@nouchix.com`. Do not open a public issue.
 2. **Response SLA**: Initial triage response within 48 hours.
 3. **Disclosure Policy**: Coordinated vulnerability disclosure. Fix patches are published via GitHub releases.
+
+Other questions: `support@nouchix.com` (support), `sales@nouchix.com` (licenses and sales).
