@@ -1,6 +1,5 @@
 # PQC-Khepra-MCP
 
-[![smithery badge](https://smithery.ai/badge/nouchix/ktos-mcp)](https://smithery.ai/servers/nouchix/ktos-mcp)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.nouchix%2Fpqc--khepra--mcp-blue?style=for-the-badge)](https://registry.modelcontextprotocol.io/?q=khepra)
 [![mcpservers.org](https://img.shields.io/badge/mcpservers.org-nouchix%2Fpqc--khepra--mcp-orange?style=for-the-badge)](https://mcpservers.org/servers/nouchix/pqc-khepra-mcp)
 [![Cline Marketplace](https://img.shields.io/badge/Cline_Marketplace-Issue_%231824-blueviolet?style=for-the-badge)](https://github.com/cline/mcp-marketplace/issues/1824)
@@ -13,7 +12,7 @@
 **Post-Quantum Cryptographic & Autonomous Flight Recording Kernel for AI Agents.**
 
 Air-gappable. Zero cloud telemetry. Zero token overhead.  
-Provides ML-DSA-87 (FIPS 204) and ML-KEM-1024 (FIPS 203) post-quantum signatures on every tool call, autonomous client-side NDJSON flight recording, and local host/asset discovery. Source-available under the KHEPRA Sovereign Public & Commercial License (KSCL-1.0): free for community and evaluation use; commercial production use requires a subscription. See [LICENSE](LICENSE).
+Provides ML-DSA-87 (FIPS 204) post-quantum signatures on every tool call, ML-KEM-1024 (FIPS 203) key encapsulation, autonomous client-side NDJSON flight recording, and local host/asset discovery. Source-available under the KHEPRA Sovereign Public & Commercial License (KSCL-1.0): free for community and evaluation use; commercial production use requires a subscription. See [LICENSE](LICENSE).
 
 > **Patent Reference:** Patent Pending · U.S. Provisional Application No. 63/942,886 (EFS ID: 73565085)  
 > **Corporate Identity:** SecRed Knowledge Inc. (operating as NouchiX) — Delaware C-Corp (EIN 99-0529252), SDVOSB-eligible (SBA VetCert application pending), Active Secret Clearance.  
@@ -28,8 +27,8 @@ To ensure clean commercial boundaries for partners, defense contractors, and dev
 
 | Layer | Product | License | Scope & Capabilities |
 |---|---|---|---|
-| **Layer 1** | **PQC-Khepra-MCP** (This Repo) | **KSCL-1.0** (source-available) | **Free Community Kernel:** ML-DSA-65 (FIPS 204) post-quantum signing, client-side autonomous flight logging, agent registration, local host/asset enumeration, and threat lookup. **Zero STIG or compliance databases.** |
-| **Layer 2** | **KHEPRA Trust OS (KTOS)** | **Commercial** ($499/mo to $250K/yr) | **Sovereign Proof-and-Actuation OS:** 36,195 cross-framework compliance mappings, live DISA STIGViewer API v2 batch crosswalks, CMMC Level 2/3 assessments, ERT multi-package engines, automated C3PAO evidence packages (OSCAL, DISA CKLB, signed POA&Ms), and bounded autonomous host remediation. |
+| **Layer 1** | **PQC-Khepra-MCP** (This Repo) | **KSCL-1.0** (source-available) | **Free Community Kernel:** ML-DSA-87 (FIPS 204) post-quantum signing, client-side autonomous flight logging, agent registration, local host/asset enumeration, and threat lookup. **Zero STIG or compliance databases.** |
+| **Layer 2** | **KHEPRA Trust OS (KTOS)** | **Commercial** ($499/mo to $250K/yr) | **Sovereign Proof-and-Actuation OS:** DISA STIG, NIST and CMMC mappings, live DISA STIGViewer API v2 batch crosswalks, CMMC Level 2/3 assessments, ERT multi-package engines, automated C3PAO evidence packages (OSCAL, DISA CKLB, signed POA&Ms), and bounded autonomous host remediation. |
 
 ---
 
@@ -48,7 +47,7 @@ To ensure clean commercial boundaries for partners, defense contractors, and dev
 
 PQC-Khepra-MCP connects your AI assistant (Claude Code, Cursor, Antigravity, Cline) directly to a post-quantum cryptographic security layer:
 
-- **ML-DSA-65 Signing:** FIPS 204 post-quantum signing on every tool call and DAG attestation. Key encapsulation is pre-standard CRYSTALS-Kyber-1024; FIPS 203 ML-KEM-1024 migration is in progress.
+- **ML-DSA-87 Signing:** FIPS 204 post-quantum signing on every tool call and DAG attestation. Key encapsulation is ML-KEM-1024 (FIPS 203).
 - **Autonomous Flight Recording:** Automatically logs all agent tool invocations, inputs, and outcomes to tamper-evident NDJSON hash chains.
 - **Local Host & Asset Discovery:** Enumerate system runtimes, network interfaces, and environment properties locally.
 - **Air-Gap & Sovereign Operation:** Runs 100% offline with zero cloud telemetry or egress calls.
@@ -424,7 +423,6 @@ https://mcp.souhimbou.ai/sse
 | Cursor | `.cursor/mcp.json` → `url` field |
 | OpenAI Assistants | API `tools` field with `type: "mcp"` |
 | Glama.ai | Workspace → MCP Servers |
-| Smithery.ai | Catalog → Self-hosted server |
 
 #### Option 2 — `mcp-remote` proxy (local binary behind the bridge)
 
@@ -445,13 +443,12 @@ KHEPRA_MODE=sovereign mcp-remote \
 
 > **Security note:** In `sovereign`/`ironbank` mode, KHEPRA makes zero egress calls — only the bridge connection to the cloud tool carries data.
 
-#### Option 3 — Smithery / MCP Registries (Community tier)
+#### Option 3 — MCP Registries (Community tier)
 
 KHEPRA is listed across all major MCP discovery platforms. Cloud tools that support registry-based discovery can install it directly:
 
 | Registry | URL |
 |---|---|
-| **Smithery.ai** | [smithery.ai/servers/skone/pqc-khepra-mcp](https://smithery.ai/servers/skone/pqc-khepra-mcp) |
 | **MCP Registry (official)** | [registry.modelcontextprotocol.io/?q=khepra](https://registry.modelcontextprotocol.io/?q=khepra) |
 | **mcpservers.org** | [mcpservers.org/servers/nouchix/pqc-khepra-mcp](https://mcpservers.org/servers/nouchix/pqc-khepra-mcp) |
 | **Cline Marketplace** | [github.com/cline/mcp-marketplace/issues/1824](https://github.com/cline/mcp-marketplace/issues/1824) |
@@ -492,7 +489,7 @@ Expected output: a JSON-RPC response listing all available tools. If you see `"t
 # Expected output:
 # [PASS] initialize | protocolVersion=2025-11-25 | listChanged=False
 # [PASS] tools/list | count=34
-# TRL-10 READY - Server passes full Claude Desktop protocol validation
+# Server passes full Claude Desktop protocol validation
 ```
 
 ---
@@ -503,9 +500,9 @@ Expected output: a JSON-RPC response listing all available tools. If you see `"t
 
 The free open-core kernel provides immediate utility for individual developers, AI coding agents (Claude Code, Cursor, Antigravity, Cline), and security researchers:
 
-- **`pqc_keygen`**: Generate ML-DSA-65 (FIPS 204) post-quantum keypairs.
+- **`pqc_keygen`**: Generate ML-DSA-87 (FIPS 204) post-quantum keypairs.
 - **`pqc_sign`**: Sign arbitrary payloads with post-quantum digital signatures.
-- **`pqc_verify`**: Cryptographically verify ML-DSA-65 signatures.
+- **`pqc_verify`**: Cryptographically verify ML-DSA-87 signatures.
 - **`flight_record`**: Tamper-evident client-side recording of agent tool invocations to NDJSON hash chains.
 - **`flight_export`**: Export local flight records with DAG anchor proof.
 - **`agent_record`**: Attest agent tool execution to local SQLite ledger.
@@ -539,7 +536,7 @@ Validates live systems and config files against DISA RHEL-09-STIG and Windows be
 Full maturity assessment across all 110 CMMC Level 2 practices with automated POA&M generation.
 
 #### `khepra_query_stig` — Relational Compliance Database *(Enterprise / Sovereign)*
-Full access to the 36,195-row relational compliance database (DISA STIG → CCI → NIST SP 800-53 Rev 5 → NIST SP 800-171 Rev 2 → CMMC 2.0).
+Full access to the relational compliance database (DISA STIG → CCI → NIST SP 800-53 Rev 5 → NIST SP 800-171 Rev 2 → CMMC 2.0).
 
 #### `godfather_report` & `godfather_approve` *(Platform / Enterprise)*
 Synthesize raw vulnerabilities into board-ready executive briefs with remediation ROI.
@@ -591,15 +588,15 @@ Set via `KHEPRA_MODE` environment variable. Unknown values are rejected at start
 | `KHEPRA_AUDIT_LOG_PATH` | No | `~/.khepra/audit.ndjson` | Signed audit log path |
 | `KHEPRA_MAX_CONCURRENT` | No | `5` | Max concurrent tool calls per agent |
 | `KHEPRA_NETWORK_POLICY` | No | `lan` | Network scope: `lan`, `none`, `unrestricted` |
-| `MCP_PQC_ENABLED` | No | `true` | Enable ML-DSA-65 PQC attestation on all responses |
+| `MCP_PQC_ENABLED` | No | `true` | Enable ML-DSA-87 PQC attestation on all responses |
 
 ---
 
 ## Air-Gap & SCIF Deployment
 
 KHEPRA makes **zero external network calls** in `sovereign` and `ironbank` modes:
-- License validated offline via ML-DSA-65 signed `license.adinkhepra` file
-- Compliance databases (36,195 mappings) bundled in container — no external downloads
+- License validated offline via ML-DSA-87 signed `license.adinkhepra` file
+- Compliance databases bundled in container — no external downloads
 - No telemetry, no heartbeat, no egress — verified at the transport layer
 
 ```bash
@@ -624,7 +621,6 @@ docker load < khepra-mcp.tar.gz
 | CMMC | Level 3 | Full practice set |
 | FedRAMP | High | Baseline scanning |
 | **PQC-01-STIG-V1R1** | V1R1 | **12 PQC controls (NouchiX control set; checks CNSA 2.0 algorithms)** |
-| **Total** | | **36,195+ mappings** |
 
 ---
 
@@ -673,7 +669,7 @@ The NSA and Australian Signals Directorate (ASD) have published specific threat 
 
 | NSA/ASD Requirement | KHEPRA Implementation |
 |---------------------|-----------------------|
-| Cryptographic validation of tool responses | ML-DSA-65 (Dilithium) signatures on all JSON-RPC 2.0 payloads |
+| Cryptographic validation of tool responses | ML-DSA-87 (Dilithium) signatures on all JSON-RPC 2.0 payloads |
 | Input validation & sanitization | Parameter injection resistance via strict JSON Schema validation |
 | Principle of least privilege credentials | Short-lived ephemeral tokens tied to specific task execution windows |
 | Comprehensive audit logging | Tamper-evident events compiled into an immutable DAG structure |
@@ -684,14 +680,14 @@ The NSA and Australian Signals Directorate (ASD) have published specific threat 
 | Network exposure reduction | Air-gappable — zero internet transit in `sovereign`/`ironbank` modes |
 | Post-quantum resilience | PQC-signed DAG trail protecting against harvest-now-decrypt-later |
 
-#### Compliance Certifications
+#### Standards Alignment
 
 | Framework | Status | Coverage |
 |-----------|--------|----------|
 | CMMC Level 2 | ✅ | Automates evidence collection for AU, CM, SI, SC domains |
 | NIST SP 800-171 Rev 2 | ✅ | Logging, accountability, system integrity |
 | NIST SP 800-53 Rev 5 | ✅ | Continuous monitoring (AU-2, SI-4) |
-| FIPS 203 (ML-KEM) | 🟡 | Pre-standard Kyber-1024 today; ML-KEM-1024 migration in progress |
+| FIPS 203 (ML-KEM) | ✅ | ML-KEM-1024 key encapsulation |
 | FIPS 204 (ML-DSA) | ✅ | Digital signatures for payload authentication |
 | NSM-10 PQC Mandate | ✅ | National Security Memorandum 10 compliance |
 | DFARS 252.204-7012 | ✅ | Immutable forensic trails for cyber incident reporting |
@@ -719,7 +715,7 @@ Running continuously on constrained edge hardware since **May 12, 2026** to prov
 
 ## Open-Core Architecture Notice
 
-`PQC-Khepra-MCP` is an open-source Model Context Protocol server providing post-quantum signing (ML-DSA-65, FIPS 204), pre-standard Kyber-1024 key encapsulation and compliance tooling.
+`PQC-Khepra-MCP` is a source-available Model Context Protocol server providing post-quantum signing (ML-DSA-87, FIPS 204), ML-KEM-1024 key encapsulation and compliance tooling.
 
 Proprietary runtime governance engines—including the KHEPRA Trust Operating System (KTOS), the ASAF Policy Declaration Language (APDL) Compiler, the Evolutionary Algorithm Lattice Auto-Tuning Kernel, the SEKHEM Polymorphic WAF Gateway, and the Full-Stealth Sovereign Mesh—are components of Khepra Enterprise and are licensed under commercial terms.
 
@@ -731,7 +727,6 @@ PQC-Khepra-MCP is listed on every major MCP discovery platform:
 
 | Platform | Link | Notes |
 |---|---|---|
-| **Smithery.ai** | [smithery.ai/servers/skone/pqc-khepra-mcp](https://smithery.ai/servers/skone/pqc-khepra-mcp) | One-click install for Claude, Cursor, Windsurf |
 | **MCP Registry (official)** | [registry.modelcontextprotocol.io/?q=khepra](https://registry.modelcontextprotocol.io/?q=khepra) | Anthropic-curated registry — Registry ID: `io.github.nouchix/pqc-khepra-mcp` |
 | **mcpservers.org** | [mcpservers.org/servers/nouchix/pqc-khepra-mcp](https://mcpservers.org/servers/nouchix/pqc-khepra-mcp) | Community discovery index |
 | **Cline Marketplace** | [github.com/cline/mcp-marketplace/issues/1824](https://github.com/cline/mcp-marketplace/issues/1824) | VS Code / Cline extension marketplace |
@@ -759,10 +754,10 @@ PQC-Khepra-MCP is the open-core agent channel of the KHEPRA Trust OS (KTOS) arch
 - **[Developer Installation & Troubleshooting Runbook](https://github.com/nouchix/khepra-trust-os/blob/main/docs/DEVELOPER_INSTALLATION_AND_TROUBLESHOOTING.md)** — Step-by-step runbook for Master Dev Machines, Antigravity IDE (`mcp_config.json`), Claude Code (`.claude.json`), and Sovereign Linux VPS deployment.
 
 ### Unified KTOS Product Surfaces
-- **Layer 4 — KTOS-MCP Master-Kernel** (`mcp.souhimbou.ai`): 100 native tools, ML-DSA-65 post-quantum signing, SEKHEM L7 WAF prompt defense, Event Viewer logging, Tactical RF suite.
+- **Layer 4 — KTOS-MCP Master-Kernel** (`mcp.souhimbou.ai`): 100 native tools, ML-DSA-87 post-quantum signing, SEKHEM L7 WAF prompt defense, Event Viewer logging, Tactical RF suite.
 - **Layer 3a — KTOS CMMC Hub & Fleet Engine** (`adinkhepra.com`): Sovereign bare-metal & osquery Fleet Manager for CMMC/STIG compliance audits.
 - **Layer 3b — KTOS Agentic SOC** (`souhimbou.ai`): Cloud Agentic SOC & AI Security Architect with autonomous Flight Recorder SDK and KASA threat detector.
-- **Layer 2 — Shared Trust Substrate**: 36,195 cross-framework compliance mappings, ML-DSA-65 (FIPS 204) / Kyber-1024 (pre-standard), immutable DAG attestation.
+- **Layer 2 — Shared Trust Substrate**: DISA STIG, NIST and CMMC mappings, ML-DSA-87 (FIPS 204) / ML-KEM-1024 (FIPS 203), immutable DAG attestation.
 - **Layer 1 — KHEPRA Protocol**: Patent-pending non-linear cryptographic attestation (USPTO #73565085).
 
 ### Triple-Engine Adversarial Neutralization (TriPentest · 92/92 Verified · 100.00% Zero-Bypass Rate)
