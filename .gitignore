@@ -139,3 +139,5 @@ master_seed*
 keys/root-ceremony/
 PASSPHRASES*.txt
 .env_ascii
+
+tsconfig.tsbuildinfo
