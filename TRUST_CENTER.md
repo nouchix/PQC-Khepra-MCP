@@ -123,8 +123,7 @@ formal issuance (see §0 disclaimer).
 
 ## 5. Framework Control Mapping
 
-The authoritative cross-framework matrix lives in `COMPLIANCE_AUDIT_ROADMAP.md` §3
-and `aws-govcloud/DEPLOYMENT_SECURITY_CHECKLIST.md`. It is additionally published in
+The authoritative cross-framework matrix lives in `COMPLIANCE_AUDIT_ROADMAP.md` §3. It is additionally published in
 **machine-readable OSCAL**:
 
 - **Component definition** — the KHEPRA Tool → Control mapping (roadmap §4) rendered
@@ -199,7 +198,7 @@ them into the SSP and Security Assessment Report. See `docs/AUDIT_ENCLAVE_PROPOS
 ## 9. Identity & Access Management
 
 - **MFA** enforced for all production system access (KHEPRA license validation,
-  AWS GovCloud, GitHub) — see `aws-govcloud/DEPLOYMENT_SECURITY_CHECKLIST.md`.
+  AWS GovCloud, GitHub).
 - **Least privilege / RBAC** across production systems; separation of duties between
   development, staging, and production.
 - **Privileged access** (AWS root, GitHub org admin) restricted to ≤2 named
@@ -376,7 +375,7 @@ artifacts needed. Report material (SOC 2, pentest) is released under NDA.
 
 ---
 
-*Related internal documents: `COMPLIANCE_AUDIT_ROADMAP.md` · `docs/AUDIT_ENCLAVE_PROPOSAL.md` · `SECURITY.md` · `docs/PQC-01-STIG-V1R1.md` · `docs/MCP_SECURITY_RUNBOOK.md` · `docs/API_SECURITY.md` · `aws-govcloud/DEPLOYMENT_SECURITY_CHECKLIST.md` · `docs/VULN_BASELINE.md`*
+*Related internal documents: `COMPLIANCE_AUDIT_ROADMAP.md` · `docs/AUDIT_ENCLAVE_PROPOSAL.md` · `SECURITY.md` · `docs/PQC-01-STIG-V1R1.md` · `docs/MCP_SECURITY_RUNBOOK.md` · `docs/API_SECURITY.md` · `docs/VULN_BASELINE.md`*
 
 <!--
   TODO markers above (<!-- confirm ... -->) flag fields the GRC Lead must verify with
