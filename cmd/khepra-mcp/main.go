@@ -371,8 +371,8 @@ func main() {
 		lic, err := license.ParseMCPLicense()
 		if err != nil {
 			if errors.Is(err, license.ErrNoLicenseKey) {
-				fmt.Println("License Tier: community (free open-source edition)")
-				fmt.Println("Active Tools: 14 open-source tools enabled")
+				fmt.Println("License Tier: community (no key; commercial production use needs one, see LICENSE)")
+				fmt.Println("Active Tools: 14 community tools enabled")
 				fmt.Println("Upgrade URL:  https://souhimbou.ai/billing")
 				return
 			}

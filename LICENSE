@@ -1,92 +1,219 @@
-KHEPRA SOVEREIGN PUBLIC & COMMERCIAL LICENSE v1.0 (KSCL-1.0)
+KHEPRA SOURCE-AVAILABLE PUBLIC & COMMERCIAL LICENSE
+Version 1.1 (KSCL-1.1)
 
-Copyright (C) 2026 SOUHIMBOU DOH KONE LLC d/b/a NouchiX. All Rights Reserved.
-Exclusively licensed to SecRed Knowledge Inc.
-Patent: U.S. App. No. 63/942,886 (KHEPRA Protocol & Post-Quantum Evidence Weave).
+Copyright (c) 2024-2026 SOUHIMBOU DOH KONE LLC. All rights reserved.
+Exclusively licensed to SecRed Knowledge Inc., doing business as NouchiX.
+Patent pending: U.S. Patent Application No. 19/934,209.
 
-================================================================================
-1. PREAMBLE & LICENSING MODEL
-================================================================================
+IN SHORT (this summary is not part of the license)
 
-This License governs the use, modification, distribution, and commercial execution 
-of the PQC-Khepra-MCP Server, the KHEPRA Trust OS kernel, and associated software components.
+  Free:       read, build, change, share, learn, research, teach, evaluate
+              and test.
+  Needs a     commercial or other live production use, and offering the
+  paid key:   Software as a service.
+  Never:      attacks, unlawful surveillance, or sending us classified or
+              controlled information.
 
-The KHEPRA platform uses a tiered commercial architecture designed to support open-source 
-community development while safeguarding enterprise post-quantum cryptographic IP, 
-air-gapped defense integrations, and commercial cloud services.
+This is a source-available license. It is not an open-source license as the Open
+Source Initiative defines that term, because it limits commercial use.
 
-================================================================================
-2. COMMUNITY & EVALUATION GRANT (Tier 1 - Free Use)
-================================================================================
+This license is between SecRed Knowledge Inc. doing business as NouchiX
+("NouchiX", "we") and you. If you use, change or share the Software, you accept
+it. If you do not accept, do not use, change or share the Software.
 
-Subject to the terms and conditions of this License, SOUHIMBOU DOH KONE LLC hereby grants 
-you a non-exclusive, worldwide, royalty-free license to:
 
-  a) Inspect, compile, run, and modify the source code for individual development, 
-     academic research, educational purposes, and non-production testing.
-  b) Execute all Community-tier capabilities free of charge, including:
-     - Post-Quantum STIG checks (`pqc_stig`)
-     - Local asset and AI workload discovery (`discover_assets`)
-     - OWASP AI Agent Security Assessments (`owasp_agent_assess`)
-     - NIST SP 800-53 control mappings (`nist_map`)
-     - Basic Proof of Work History recording (`agent_record`)
-     - Threat intelligence lookups (`threat_lookup`)
-  c) Self-host and operate local instances for internal evaluation and personal development.
+1. DEFINITIONS
 
-================================================================================
-3. COMMERCIAL & ENTERPRISE RESTRICTIONS (Tiers 2, 3, & Sovereign)
-================================================================================
+1.1  "Software" means the source code, documentation, packages and container
+     images published from the repository that contains this file, in the
+     versions that carry this license. It does not include KTOS (KHEPRA Trust
+     OS), which has its own license agreement.
+1.2  "Production Use" means using the Software in live operation, by or for a
+     business, government body or other organization, to run, protect, monitor
+     or assess its systems, to produce records that it relies on, or to deliver
+     a product or service. Testing and evaluation that nobody relies on for live
+     operations is not Production Use.
+1.3  "License Key" means a signed key that we issue, or a written agreement with
+     us, that allows Production Use.
+1.4  "Controlled Information" means classified information, Controlled
+     Unclassified Information (CUI), technical data controlled under the ITAR or
+     the EAR, and any other information that a law, regulation or government
+     contract forbids you to share with us.
+1.5  "NouchiX Parties" means SecRed Knowledge Inc., SOUHIMBOU DOH KONE LLC, and
+     their owners, directors, officers, employees and contractors.
 
-Commercial production use, enterprise deployment, and managed service hosting require a 
-valid KHEPRA License Key (`KHEPRA_LICENSE_KEY` or `KHEPRA_LICENSE_PATH`).
 
-  a) COMMERCIAL PRODUCTION GATING:
-     Execution of premium, enterprise, and sovereign capabilities—including but not limited to:
-     - Subnet and Enterprise CIDR AI Discovery (`scan_shadow_ai`)
-     - Post-Quantum Attestation & Signed Evidence DAG Chains (`attest_ai_policy`, `aeo_record`)
-     - Agent Passports (`passport_issue`, `passport_verify`)
-     - CMMC AU/SC and POAM export engines (`khepra_export_poam`, `khepra_export_attestation`)
-     - Autonomous WAF interposition, Sekhem healing, and active interdiction (`interdict`)
-     - FIPS 140-3 BoringCrypto PQC compilation (`GOEXPERIMENT=boringcrypto`)
-     - Multi-tenant fleet governance and SCIF air-gap licensing
-     requires an active commercial subscription (Pro, Sovereign, or Pharaoh tier) 
-     issued directly by SOUHIMBOU DOH KONE LLC or its authorized distributors.
+2. FREE USE
 
-  b) MANAGED SERVICE & SAAS RESTRICTION:
-     You MAY NOT offer, host, or rebrand the PQC-Khepra-MCP Server or KHEPRA Trust OS 
-     as a managed cloud service, Hosted MCP Gateway, or SaaS product to third parties for 
-     commercial gain without an explicit written Commercial Service Provider Agreement 
-     from SOUHIMBOU DOH KONE LLC.
+We grant you a non-exclusive, worldwide, royalty-free license to read, build,
+run and change the Software for:
+  (a) personal projects and learning;
+  (b) academic and security research, and teaching; and
+  (c) evaluation and testing by any person or organization, including companies
+      and government bodies.
 
-================================================================================
-4. AIR-GAP & SOVEREIGN VALIDATION (Zero-Egress)
-================================================================================
+This includes a license, for these uses only, under our patent rights that the
+unchanged Software would otherwise infringe.
 
-All license validations for Pro, Sovereign, and Pharaoh tiers operate strictly OFFLINE 
-via post-quantum ML-DSA-65 (NIST FIPS 204) signed `.adinkhepra` license artifacts. 
-The software requires zero internet egress, telemetric tracking, or external API calling-home, 
-making it natively compliant with air-gapped, SCIF, and classified defense networks.
 
-================================================================================
-5. PATENT & TRADEMARK RESERVATION
-================================================================================
+3. SHARING
 
-No patent rights under U.S. App. No. 63/942,886 or trademark rights in "KHEPRA", "AdinKhepra", 
-"SouHimBou", "NouchiX", or "Sekhem" are granted under this License except as explicitly 
-necessary for the execution of the software within the scope granted herein.
+3.1  Anyone may copy the source code and share it with anyone, changed or
+     unchanged. Sharing is not Production Use.
+3.2  If you share it, include this license and all notices, mark the files that
+     you changed, do not charge a license fee, and do not suggest that your
+     version comes from us.
+3.3  People who receive a copy get their rights from this license. You may not
+     give them more rights or fewer.
 
-================================================================================
-6. DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
-================================================================================
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY 
-EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF 
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT ARE DISCLAIMED. 
+4. PRODUCTION USE AND SERVICES NEED A KEY
 
-IN NO EVENT SHALL SOUHIMBOU DOH KONE LLC, SECRED KNOWLEDGE INC., OR THEIR CONTRIBUTORS 
-BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL 
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; 
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY 
-OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR 
-OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE 
-POSSIBILITY OF SUCH DAMAGE.
+4.1  Production Use requires a License Key. Write to sales@nouchix.com. A
+     License Key for one of our products also covers our own libraries as part
+     of that product.
+4.2  You may not offer the Software, changed or unchanged, to third parties as a
+     hosted, managed or embedded commercial product or service without a written
+     agreement with us.
+4.3  You may not bypass, disable or forge license checks or License Keys, or
+     help others to.
+
+
+5. DEFENSIVE AND LAWFUL USE ONLY
+
+You may not use the Software to:
+  (a) scan, test or change systems without the permission of their owner;
+  (b) attack, gain unauthorized access to or disrupt systems, or track or spy on
+      people unlawfully;
+  (c) design, target or operate weapons;
+  (d) control anything whose failure could directly cause death, injury or
+      serious physical or environmental damage; or
+  (e) do anything else that is unlawful.
+
+You may not present the Software or its output as our certification or approval,
+or as that of any government body or assessor.
+
+
+6. CONTROLLED INFORMATION
+
+Do not send us Controlled Information in any form, including issues, pull
+requests, discussions, logs, screenshots, email, support requests and our hosted
+demo. Everything on the public repository is public. If it happens, tell us at
+once at security@nouchix.com without repeating the information. You are
+responsible for the reports, notices and clean-up that follow. We may remove it
+and report it to the authority concerned.
+
+
+7. NO OUTSIDE CONTRIBUTIONS
+
+7.1  We do not accept contributions. Do not send us pull requests, patches, code
+     or designs. We may close or delete them without reading them.
+7.2  Bug and vulnerability reports in words are welcome at the addresses below.
+     We may use what a report tells us without obligation or payment.
+7.3  If you send code or other material anyway, you confirm that it is yours to
+     give, that no employer, client, school or government body has a claim to
+     it, and that it contains nothing confidential. You keep your copyright, and
+     you allow the NouchiX Parties to use it in any way without obligation or
+     payment. Sending it gives you no rights in the Software.
+
+
+8. OWNERSHIP AND THIRD-PARTY PARTS
+
+8.1  We and our licensors keep all rights that this license does not grant.
+     It grants no right to the names KTOS, KHEPRA, AdinKhepra, SouHimBou,
+     NouchiX and SEKHEM, except to say truthfully where the Software came from.
+8.2  Third-party components stay under their own licenses. Nothing here limits
+     the rights those licenses give you.
+8.3  Earlier versions stay under the license that they were published with. For
+     this version, this file prevails over other statements in the repository
+     about its license.
+
+
+9. EXPORT
+
+The Software contains encryption. The public source code is published so that
+anyone may obtain it. You are responsible for following the U.S. export and
+sanctions laws that apply to what you do with it, and to products and compiled
+programs that you make from it. We offer License Keys, paid products and support
+only to customers in the United States.
+
+
+10. U.S. GOVERNMENT USERS
+
+The Software is commercial computer software and commercial computer software
+documentation. Under FAR 12.212 and DFARS 227.7202, the Government obtains the
+rights stated in this license. Nothing here limits a right that the U.S.
+Government already holds by law or under a signed written instrument. For
+government bodies, Sections 13 and 15.2 to 15.4 apply only as far as the law
+that governs them allows.
+
+
+11. INDEPENDENCE
+
+11.1 NouchiX is a private, independent company. The Software is not made,
+     sponsored, endorsed or supported by any government body, or by any other
+     employer, client or business partner of a person who owns or works for
+     NouchiX. None of them is a party to this license or responsible for it.
+11.2 References to STIG, NIST, CMMC, NSA, DISA, FIPS and other public standards
+     or bodies describe the subject matter. They do not mean that the body
+     concerned has reviewed, approved or validated the Software.
+
+
+12. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT SUPPORT. TO THE EXTENT THE LAW ALLOWS,
+WE AND OUR LICENSORS DISCLAIM ALL WARRANTIES, EXPRESS OR
+IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND
+NON-INFRINGEMENT. WE DO NOT WARRANT THAT IT FINDS EVERY WEAKNESS, THAT ITS
+RESULTS ARE COMPLETE OR FREE OF ERRORS, OR THAT USING IT MAKES YOU COMPLIANT
+WITH ANY LAW, STANDARD OR CONTRACT. ITS RESULTS ARE NOT A CERTIFICATION, AN
+AUTHORIZATION OR AN ASSESSOR'S DECISION. YOU ARE RESPONSIBLE FOR WHAT YOU TELL A
+GOVERNMENT BODY, CUSTOMER OR ASSESSOR, AND FOR WHAT YOUR AI AGENTS DO WITH THE
+SOFTWARE.
+
+
+13. YOUR RESPONSIBILITY FOR CLAIMS
+
+If you are an organization and a third party makes a claim against a NouchiX
+Party because you broke Section 4, 5 or 6, or because of a product or service
+that you built with the Software, you will defend that NouchiX Party and pay the
+resulting damages and reasonable legal costs. This does not apply to the extent
+that we caused the claim by our own gross negligence or willful misconduct.
+
+
+14. LIMIT OF LIABILITY
+
+14.1 TO THE EXTENT THE LAW ALLOWS, THE NOUCHIX PARTIES ARE
+     NOT LIABLE FOR ANY DAMAGES ARISING FROM THE SOFTWARE OR THIS LICENSE, OF
+     ANY KIND AND UNDER ANY LEGAL THEORY, EVEN IF WE KNEW THEY COULD OCCUR. IF A
+     COURT DOES NOT ALLOW THIS, THEIR TOTAL LIABILITY TOGETHER IS LIMITED TO
+     US$100. An agreement for a License Key states the limit for paid use.
+14.2 You may bring a claim only against SecRed Knowledge Inc. TO THE EXTENT THE
+     LAW ALLOWS, NO OWNER, DIRECTOR, OFFICER, EMPLOYEE OR CONTRACTOR OF THE
+     NOUCHIX PARTIES IS PERSONALLY LIABLE.
+14.3 This section does not limit liability that the law does not allow to be
+     limited, such as liability for fraud.
+
+
+15. ENDING, LAW AND GENERAL TERMS
+
+15.1 This license ends automatically if you break it. If you broke it by mistake
+     and put it right within 30 days after you learn of it, it starts again. It
+     ends for good if you start a lawsuit claiming that the Software infringes a
+     patent. Sections 4 to 15 continue after it ends.
+15.2 The laws of the State of Delaware, USA, govern this license, without regard
+     to its conflict-of-laws rules.
+15.3 Lawsuits may be brought only in the state or federal courts in Delaware.
+     Either of us may ask any court for an urgent order to protect intellectual
+     property.
+15.4 To the extent the law allows, BOTH OF US GIVE UP THE RIGHT TO A JURY TRIAL.
+15.5 If a term cannot be enforced, the rest stays in effect. If we do not
+     enforce a term, that is not a waiver. The NouchiX Parties may rely on
+     Sections 12 to 14. No one else has rights under this license.
+
+
+CONTACT
+
+Licenses and sales:   sales@nouchix.com
+Support:              support@nouchix.com
+Security reports:     security@nouchix.com
