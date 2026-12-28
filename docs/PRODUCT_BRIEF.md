@@ -411,7 +411,6 @@ Combine a partner's existing customer relationships in a regulated vertical with
 | `khepra_get_dag_chain` | Retrieve full DAG chain |
 | `khepra_watch` | Filesystem watch → continuous STIG scan |
 | `discover_assets` | Network asset discovery |
-| `dark_crypto_contribute` | Community PQC inventory contribution |
 
 ---
 

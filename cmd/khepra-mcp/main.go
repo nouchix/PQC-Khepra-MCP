@@ -296,7 +296,6 @@ func registerToolHandlers(executor *khepramcp.Executor) {
 	executor.RegisterFunc("flight_export", tools.HandleFlightExport)
 	executor.RegisterFunc("owasp_agent_assess", tools.HandleOWASPAgentAssess)
 	executor.RegisterFunc("agent_scan", tools.HandleAgentScan)
-	executor.RegisterFunc("dark_crypto_contribute", tools.HandleDarkCryptoContribute)
 	executor.RegisterFunc("sbom_generate", tools.HandleSBOMGenerate)
 	executor.RegisterFunc("threat_model", tools.HandleThreatModel)
 	executor.RegisterFunc("kasa_start", tools.HandleKASAStart)
