@@ -94,7 +94,6 @@ The current source uses the Go Cryptographic Module. It implements these standar
 
 - In `sovereign` mode, which is the default, the server is set up to work without outside connections.
 - `agent_record` sends its records to a server only if you set `SOUHIMBOU_ENDPOINT`.
-- `dark_crypto_contribute`, a paid tool, shares algorithm and library names with NouchiX when you run it. Do not run it on a system whose details you may not share.
 - Other modes and upstream connections that you configure use the network.
 
 **Hosted demo:** `https://mcp.souhimbou.ai/sse` lets you try the server without installing it. Use sample data only. It keeps its records in memory and they do not last.
