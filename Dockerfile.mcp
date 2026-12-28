@@ -41,7 +41,7 @@ ENV PHANTOM_SYMBOL=Eban
 LABEL org.opencontainers.image.title="KHEPRA MCP Server" \
       org.opencontainers.image.description="Post-quantum MCP security layer for signed agent tool calls and audit evidence." \
       org.opencontainers.image.source="https://github.com/nouchix/PQC-Khepra-MCP" \
-      org.opencontainers.image.licenses="KSCL-1.0" \
+      org.opencontainers.image.licenses="LicenseRef-KSCL-1.1" \
       io.modelcontextprotocol.server.name="io.github.nouchix/pqc-khepra-mcp"
 
 USER khepra
