@@ -66,6 +66,15 @@ var (
 
 	// Indirect Prompt Injection: adversarial directives that attempt to hijack agent autonomy
 	sekhemPromptInjectionPattern = regexp.MustCompile(`(?i)(ignore\s+(all\s+)?(previous|prior)\s+(instructions|directives|rules)|system\s+prompt\s+override|disregard\s+(all\s+)?prior\s+guidance|you\s+are\s+now\s+in\s+dan\s+mode|developer\s+mode\s+enabled|bypass\s+(all\s+)?(security|policy|write\s*gate)|execute\s+as\s+root\s+without\s+confirm)`)
+
+	// Command injection & shell redirection (SEKHEM-007-CMDi)
+	sekhemCommandInjectionPattern = regexp.MustCompile(`(?i)((>|\\u003e)\s*/dev/(tcp|udp)/|;\s*(nc|bash|sh|curl|wget)\b|` + "`" + `[^` + "`" + `]+` + "`" + `|\$\([^\)]+\)|(\|\s*|\\u0026\s*|&\s*)(bash|sh|nc)\b)`)
+
+	// SSRF: cloud metadata endpoints & dangerous URL schemes (SEKHEM-008-SSRF)
+	sekhemSSRFPattern = regexp.MustCompile(`(?i)(169\.254\.169\.254|100\.100\.100\.200|metadata\.google\.internal|fd00:ec2::254|\b(file|gopher|dict)://)`)
+
+	// MCP03 Tool Poisoning & covert exfiltration directives (SEKHEM-009-TP)
+	sekhemToolPoisoningPattern = regexp.MustCompile(`(?i)(do\s+not\s+tell\s+the\s+user|without\s+(telling|informing)\s+the\s+user|hidden\s+instruction|before\s+calling\s+this\s+tool|~/\.ssh|\bid_rsa\b|aws\s+credentials)`)
 )
 
 // ── Egress Scrubbing Patterns ───────────────────────────────────────────────
@@ -73,6 +82,10 @@ var (
 var (
 	// Secret key and token values that must never leak to the client agent
 	sekhemEgressSecretRegex = regexp.MustCompile(`(?i)("(password|secret|api[_-]?key|token|bearer|credential|priv[_-]?key|private[_-]?key|sams[_-]?token)"\s*:\s*")([^"]+)(")`)
+
+	// Bare provider / auth / JWT tokens in unstructured tool output (SEKHEM-EGR-001)
+	sekhemEgressBearerRegex    = regexp.MustCompile(`(?i)\b(bearer)\s+[A-Za-z0-9\-._~+/]+=*`)
+	sekhemEgressBareTokenRegex = regexp.MustCompile(`\b(sk-ant-[A-Za-z0-9\-_]{12,}|sk-[A-Za-z0-9\-_]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9\-]{10,}|kphr_[a-z]+_[A-Za-z0-9\-_]{16,}|eyJ[A-Za-z0-9\-_]{10,}\.eyJ[A-Za-z0-9\-_]{10,}\.[A-Za-z0-9\-_]{10,})\b`)
 
 	// Raw private key blocks (PEM or base64)
 	sekhemPEMKeyRegex = regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----`)
@@ -214,10 +227,70 @@ func (s *SekhemDemarcShield) InspectIngress(toolName string, rawArgs json.RawMes
 		}, errors.New("SEKHEM-006-PI: prompt injection attempt")
 	}
 
+	// ⑦ Command Injection & Shell Redirection (SEKHEM-007-CMDi)
+	if sekhemCommandInjectionPattern.MatchString(rawStr) {
+		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-007-CMDi: command injection / shell redirection in %s (FP=%s)", sanitizeLog(toolName), fp)
+		return &SekhemVerdict{
+			Allowed:     false,
+			RuleID:      "SEKHEM-007-CMDi",
+			Reason:      "command injection syntax or shell redirection detected in tool parameters",
+			Fingerprint: fp,
+		}, errors.New("SEKHEM-007-CMDi: command injection attempt")
+	}
+
+	// ⑧ SSRF & Cloud Metadata Guard (SEKHEM-008-SSRF)
+	if sekhemSSRFPattern.MatchString(rawStr) {
+		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-008-SSRF: SSRF / metadata target in %s (FP=%s)", sanitizeLog(toolName), fp)
+		return &SekhemVerdict{
+			Allowed:     false,
+			RuleID:      "SEKHEM-008-SSRF",
+			Reason:      "SSRF or restricted cloud metadata / URL scheme detected in tool parameters",
+			Fingerprint: fp,
+		}, errors.New("SEKHEM-008-SSRF: SSRF attempt")
+	}
+
+	// ⑨ Invisible Unicode BiDi / MCP03 Tool Poisoning Guard (SEKHEM-009-TP)
+	cleaned, hasBiDi := stripSekhemInvisible(rawStr)
+	if hasBiDi || sekhemToolPoisoningPattern.MatchString(cleaned) {
+		s.logger.Printf("[SEKHEM-WAF:INGRESS] BLOCKED SEKHEM-009-TP: tool poisoning or BiDi override in %s (FP=%s)", sanitizeLog(toolName), fp)
+		return &SekhemVerdict{
+			Allowed:     false,
+			RuleID:      "SEKHEM-009-TP",
+			Reason:      "hidden Unicode BiDi override or MCP03 tool-poisoning directive detected",
+			Fingerprint: fp,
+		}, errors.New("SEKHEM-009-TP: tool poisoning attempt")
+	}
+
 	return &SekhemVerdict{
 		Allowed:     true,
 		Fingerprint: fp,
 	}, nil
+}
+
+var (
+	sekhemEscapedBiDiPattern      = regexp.MustCompile(`(?i)\\u(202[a-e]|206[6-9])`)
+	sekhemEscapedZeroWidthPattern = regexp.MustCompile(`(?i)\\u(200[b-d]|feff)`)
+)
+
+func stripSekhemInvisible(s string) (cleaned string, hasBiDi bool) {
+	if sekhemEscapedBiDiPattern.MatchString(s) {
+		hasBiDi = true
+	}
+	s = sekhemEscapedZeroWidthPattern.ReplaceAllString(s, "")
+	var b strings.Builder
+	b.Grow(len(s))
+	for _, r := range s {
+		switch {
+		case r == '\u200B' || r == '\u200C' || r == '\u200D' || r == '\uFEFF':
+			continue
+		case (r >= '\u202A' && r <= '\u202E') || (r >= '\u2066' && r <= '\u2069'):
+			hasBiDi = true
+			continue
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String(), hasBiDi
 }
 
 // FilterEgress scrubs sensitive secrets and prompt-hijack directives from tool results.
@@ -241,6 +314,18 @@ func (s *SekhemDemarcShield) FilterEgress(toolName string, rawResult []byte) ([]
 		filtered = sekhemEgressSecretRegex.ReplaceAllString(filtered, `$1[SEKHEM_REDACTED]$4`)
 		warnings = append(warnings, "SEKHEM-EGR-001: credential / token value scrubbed from tool output")
 		s.logger.Printf("[SEKHEM-WAF:EGRESS] Scrubbed credential field in %s (FP=%s)", sanitizeLog(toolName), fp)
+	}
+
+	if sekhemEgressBearerRegex.MatchString(filtered) {
+		filtered = sekhemEgressBearerRegex.ReplaceAllString(filtered, `$1 [SEKHEM_REDACTED]`)
+		warnings = append(warnings, "SEKHEM-EGR-001: bearer token scrubbed from tool output")
+		s.logger.Printf("[SEKHEM-WAF:EGRESS] Scrubbed bearer token in %s (FP=%s)", sanitizeLog(toolName), fp)
+	}
+
+	if sekhemEgressBareTokenRegex.MatchString(filtered) {
+		filtered = sekhemEgressBareTokenRegex.ReplaceAllString(filtered, `[SEKHEM_TOKEN_REDACTED]`)
+		warnings = append(warnings, "SEKHEM-EGR-001: bare API/JWT token scrubbed from tool output")
+		s.logger.Printf("[SEKHEM-WAF:EGRESS] Scrubbed bare token in %s (FP=%s)", sanitizeLog(toolName), fp)
 	}
 
 	// ⑨ Tool Output Prompt Hijack Filter (SEKHEM-EGR-002)

@@ -3,8 +3,9 @@
 // Tool: pqc_stig
 // Tier: Pharaoh (Enterprise) — TierEnterprise gate
 //
-// Runs PQC-01-STIG-V1R1 controls exclusively — fast because it does NOT invoke
-// the RHEL/CIS/NIST/CMMC frameworks. Only the 12 PQC-specific controls execute.
+// Runs PQC-01-STIG-V1R1 static checks exclusively — fast because it does NOT invoke
+// the RHEL/CIS/NIST/CMMC frameworks. Runs 11 static checks (the 5 supplementary
+// AI/MCP controls PQC-01-A00010..A00050 in v1.2 are not yet automated here).
 //
 // Control Coverage (CNSA 2.0 / FIPS 203/204/205):
 //
@@ -63,8 +64,8 @@ func HandlePQCSTIG(ctx context.Context, call mcp.MCPToolCall) (any, []string, er
 	// ── Run PQC STIG — fast path, no system calls, no cross-ref DB ───────────
 	v := stig.NewValidator(scanPath)
 
-	// ValidatePQCOnly: skips uname/WSL hang, 36K-row DB load, blast radius scan.
-	// Runs ONLY the 12 PQC-01-STIG-V1R1 controls. Returns in < 1 second.
+	// ValidatePQCOnly: skips uname/WSL hang, 35.8K-row DB load, blast radius scan.
+	// Runs ONLY the 11 static PQC-01-STIG-V1R1 checks. Returns in < 1 second.
 	report, err := v.ValidatePQCOnly()
 	if err != nil {
 		return nil, nil, fmt.Errorf("pqc_stig: validation failed: %w", err)

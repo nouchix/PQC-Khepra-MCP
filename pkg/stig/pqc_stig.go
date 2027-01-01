@@ -156,7 +156,7 @@ func (v *Validator) checkPQC_010020(result *ValidationResult, checker *SystemChe
 		finding.Status = "Fail"
 		finding.Actual = "ML-DSA-44 (Level 2) detected — insufficient for CUI systems"
 		finding.Expected = "ML-DSA-65 (Level 3) minimum"
-		finding.Remediation = "Upgrade to ML-DSA-65. Key sizes: public=1,952 bytes, private=4,000 bytes, signature=3,293 bytes."
+		finding.Remediation = "Upgrade to ML-DSA-65. Key sizes: public=1,952 bytes, private=4,032 bytes, signature=3,309 bytes. For NSS (CNSA 2.0), ML-DSA-87 is required (public=2,592 bytes, signature=4,627 bytes)."
 	} else if hasLevel3 {
 		finding.Status = "Pass"
 		finding.Actual = "ML-DSA-65 (Level 3) or higher detected"
@@ -289,7 +289,7 @@ func (v *Validator) checkPQC_020010(result *ValidationResult, checker *SystemChe
 		finding.Status = "Manual Review Required"
 		finding.Actual = "Classical crypto only — no PQC detected"
 		finding.Expected = "Hybrid or PQC-only mode"
-		finding.Remediation = "Add ML-KEM-768 hybrid key exchange for TLS. CNSA 2.0 transition deadline: 2033."
+		finding.Remediation = "Add ML-KEM-768 or a standardized RFC 10024 hybrid (or ML-KEM-1024 / SecP384r1MLKEM1024 for NSS/CNSA 2.0). NIST Dec 30, 2026 transition dates: P-256/Ed25519 disallowed after 2027-12-31; RSA/P-384 deprecated after 2028-12-31; all quantum-vulnerable public-key algorithms planned disallowed after 2032-12-31."
 	}
 
 	_ = checker
@@ -344,7 +344,7 @@ func (v *Validator) checkPQC_020030(result *ValidationResult, checker *SystemChe
 	finding := Finding{
 		ID:          "PQC-020030",
 		Title:       "PQC implementations SHALL use constant-time algorithms to prevent timing attacks",
-		Description: "Variable-time PQC implementations leak key material via timing side channels. NIST-approved reference implementations (liboqs, circl) use constant-time arithmetic.",
+		Description: "Variable-time PQC implementations leak key material via timing side channels. Production deployments requiring FIPS 140 validation should use an active CMVP-validated module (e.g., Go Cryptographic Module #5581, OpenSSL FIPS Provider #5586, or AWS-LC 3 #5298 for ML-KEM) rather than unvalidated open-source libraries such as liboqs or CIRCL.",
 		Severity:    SeverityCAT2,
 		References:  []string{"NIST FIPS 204 §3.5", "OWASP Cryptographic Storage Cheat Sheet"},
 		CheckedAt:   time.Now(),
@@ -367,10 +367,10 @@ func (v *Validator) checkPQC_020030(result *ValidationResult, checker *SystemChe
 		finding.Expected = "crypto/subtle.ConstantTimeCompare for all crypto comparisons"
 		finding.Remediation = "Replace bytes.Equal() / == comparisons on key/sig material with subtle.ConstantTimeCompare()"
 	} else if usesSafeLib {
-		finding.Status = "Pass"
-		finding.Actual = "Constant-time PQC library (circl, liboqs, or subtle) detected"
-		finding.Expected = "Constant-time PQC implementation"
-		finding.Remediation = "N/A"
+		finding.Status = "Manual Review Required"
+		finding.Actual = "Constant-time-oriented library reference detected (circl, liboqs, filippo.io/mlkem768, or crypto/subtle); FIPS 140 CMVP validation is not verified by static scan"
+		finding.Expected = "Constant-time implementation in a CMVP-validated module where FIPS validation is required"
+		finding.Remediation = "Confirm the production module holds an active CMVP certificate covering the PQC algorithms in use (liboqs and Cloudflare CIRCL have no known FIPS 140 certificate) and review vendor side-channel advisories."
 	} else {
 		finding.Status = "Manual Review Required"
 		finding.Actual = "Cannot verify constant-time implementation via static analysis"
@@ -425,7 +425,7 @@ func (v *Validator) checkPQC_020040(result *ValidationResult, checker *SystemChe
 		finding.Status = "Manual Review Required"
 		finding.Actual = "Certificate infrastructure found but no PQC signing detected"
 		finding.Expected = "PQC signatures in certificate chain"
-		finding.Remediation = "Plan migration to ML-DSA-65 signed certificates per CNSA 2.0 timeline (2033 deadline)."
+		finding.Remediation = "Plan migration to ML-DSA-65 signed certificates (or ML-DSA-87 for NSS/CNSA 2.0). NIST Dec 30, 2026 transition dates: P-256/Ed25519 disallowed after 2027-12-31; RSA/P-384 deprecated after 2028-12-31; all quantum-vulnerable public-key algorithms planned disallowed after 2032-12-31."
 	} else {
 		finding.Status = "Not Applicable"
 		finding.Actual = "No certificate infrastructure detected in target path"
