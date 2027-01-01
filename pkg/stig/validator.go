@@ -622,14 +622,6 @@ func (v *Validator) identifyHighRiskSystems(checker *SystemChecker) []string {
 		}
 	}
 
-	// Default high-risk systems
-	if len(highRisk) == 0 {
-		highRisk = []string{
-			"External-facing web servers (assumed present)",
-			"SSH servers accessible from internet",
-		}
-	}
-
 	return highRisk
 }
 

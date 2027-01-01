@@ -34,30 +34,42 @@ func (v *Validator) validatePQCReadiness(result *ValidationResult) error {
 		}
 	}
 
-	// Add a summary finding that surfaces NTI score, migration estimate, and inventory.
-	// This is the finding that appears in both the PDF report and the Godfather Report.
-	summaryStatus := "Fail"
-	if score >= 95.0 {
-		summaryStatus = "Pass"
+	// Only score controls that were actually evaluated (Pass or Fail).
+	// When no automated probe ran, report Not Assessed instead of a fabricated 0% Fail.
+	evaluated := 0
+	for _, f := range result.Findings {
+		if f.Status == "Pass" || f.Status == "Fail" {
+			evaluated++
+		}
+	}
+	summaryStatus := "Not Assessed"
+	actualText := fmt.Sprintf("Not assessed: 0 of %d PQC readiness checks have live automated host probes in this build.", len(result.Findings))
+	remediationText := "Run pqc_stig / manual TLS, SSH, X.509, VPN, and code-signing inspection to gather verified evidence."
+	if evaluated > 0 {
+		if score >= 95.0 {
+			summaryStatus = "Pass"
+		} else {
+			summaryStatus = "Fail"
+		}
+		actualText = fmt.Sprintf("Current readiness: %.1f%% across %d evaluated check(s)", score, evaluated)
+		remediationText = fmt.Sprintf("Execute PQC migration roadmap. Estimated: %d days, $%.0f USD (planning estimate).", migrationDays, migrationCost)
 	}
 
 	result.Findings = append(result.Findings, Finding{
 		ID:    "PQC-INVENTORY-SUMMARY",
 		Title: "Post-Quantum Cryptography Readiness Summary",
 		Description: fmt.Sprintf(
-			"Overall PQC readiness score: %.1f%%. "+
-				"Estimated migration effort: %d days / $%.0f USD. "+
-				"\n%s",
-			score, migrationDays, migrationCost, inventoryDesc,
+			"Evaluated checks: %d. Unassessed checks: %d.\n%s",
+			evaluated, len(result.Findings)-evaluated, inventoryDesc,
 		),
 		Severity:    SeverityHigh,
 		Status:      summaryStatus,
-		Expected:    "PQC readiness score ≥ 95% (all algorithms upgraded to NIST FIPS 204/203)",
-		Actual:      fmt.Sprintf("Current readiness: %.1f%% — %d assets require PQC migration", score, len(result.Findings)-1),
-		Remediation: fmt.Sprintf("Execute PQC migration roadmap. Estimated: %d days, $%.0f USD.", migrationDays, migrationCost),
+		Expected:    "PQC readiness score ≥ 95% (all algorithms upgraded to NIST FIPS 203/204)",
+		Actual:      actualText,
+		Remediation: remediationText,
 		References: []string{
-			"NIST-FIPS-204: ML-DSA (Dilithium)",
-			"NIST-FIPS-203: ML-KEM (Kyber)",
+			"NIST-FIPS-204: ML-DSA",
+			"NIST-FIPS-203: ML-KEM",
 			"NSA-CNSA-2.0",
 			"NIST-800-53:SC-13",
 		},
@@ -102,10 +114,10 @@ func (v *Validator) checkPQC_TLS(result *ValidationResult) {
 		Title:       "TLS post-quantum readiness",
 		Description: "Assess TLS configuration for post-quantum algorithm support",
 		Severity:    SeverityHigh,
-		Status:      "Fail",
-		Expected:    "TLS 1.3 with hybrid PQC key exchange (X25519Kyber768)",
-		Actual:      "TLS 1.2/1.3 with classical key exchange only",
-		Remediation: "Upgrade to TLS 1.3 with PQC hybrid mode, deploy Kyber-aware TLS libraries",
+		Status:      "Not Assessed",
+		Expected:    "TLS 1.3 with ML-KEM-1024 / RFC 10024 hybrid key exchange (SecP384r1MLKEM1024 for NSS; X25519MLKEM768 for non-NSS)",
+		Actual:      "Not assessed: no live TLS handshake probe ran in this check",
+		Remediation: "Probe each TLS endpoint and migrate off P-256/X25519-only handshakes (NIST Dec 30, 2026 dates: disallowed after 2027-12-31).",
 		References: []string{
 			"NIST-800-53:SC-8",
 			"NIST-800-53:SC-13",
@@ -121,10 +133,10 @@ func (v *Validator) checkPQC_SSH(result *ValidationResult) {
 		Title:       "SSH post-quantum readiness",
 		Description: "Assess SSH configuration for post-quantum algorithm support",
 		Severity:    SeverityHigh,
-		Status:      "Fail",
-		Expected:    "SSH with PQC key exchange and host keys (sntrup761, Dilithium)",
-		Actual:      "SSH with classical algorithms only (RSA, ECDSA, Ed25519)",
-		Remediation: "Upgrade OpenSSH to version supporting PQC KEX (sntrup761x25519-sha512@openssh.com)",
+		Status:      "Not Assessed",
+		Expected:    "SSH with ML-KEM / hybrid post-quantum key exchange",
+		Actual:      "Not assessed: no live SSH server or sshd_config probe ran in this check",
+		Remediation: "Inspect sshd_config and host keys; migrate off ssh-dss immediately and Ed25519/P-256 per NIST Dec 30, 2026 dates.",
 		References: []string{
 			"NIST-800-53:SC-8",
 			"NIST-800-53:SC-13",
@@ -140,10 +152,10 @@ func (v *Validator) checkPQC_Certificates(result *ValidationResult) {
 		Title:       "X.509 certificate post-quantum readiness",
 		Description: "Assess X.509 certificates for post-quantum signatures",
 		Severity:    SeverityMedium,
-		Status:      "Fail",
-		Expected:    "Certificates signed with PQC algorithms (Dilithium3, SPHINCS+)",
-		Actual:      "Certificates use RSA/ECDSA signatures only",
-		Remediation: "Deploy hybrid certificates (RSA+Dilithium3) or pure PQC certificates",
+		Status:      "Not Assessed",
+		Expected:    "Certificates signed with ML-DSA (FIPS 204; ML-DSA-87 for NSS)",
+		Actual:      "Not assessed: no X.509 certificate chain probe ran in this check",
+		Remediation: "Inventory active certificates and plan migration to ML-DSA-65/87 (P-256 disallowed after 2027-12-31; RSA/P-384 deprecated after 2028-12-31).",
 		References: []string{
 			"NIST-800-53:SC-12",
 			"NIST-800-53:SC-13",
@@ -159,10 +171,10 @@ func (v *Validator) checkPQC_VPN(result *ValidationResult) {
 		Title:       "VPN post-quantum readiness",
 		Description: "Assess VPN (IPsec/IKEv2) for post-quantum algorithm support",
 		Severity:    SeverityHigh,
-		Status:      "Fail",
-		Expected:    "IPsec with PQC key exchange (IKEv2 with Kyber)",
-		Actual:      "IPsec with classical DH/ECDH key exchange",
-		Remediation: "Upgrade VPN to support PQC KEMs (Kyber1024) for IKEv2",
+		Status:      "Not Assessed",
+		Expected:    "IPsec/IKEv2 with RFC 9370 multiple key exchanges using ML-KEM-1024",
+		Actual:      "Not assessed: no IPsec/VPN configuration probe ran in this check",
+		Remediation: "Inspect VPN configs; remove DH groups 22-24 immediately and plan ML-KEM-1024 with RFC 9370.",
 		References: []string{
 			"NIST-800-53:SC-8",
 			"NIST-800-53:SC-13",
@@ -178,10 +190,10 @@ func (v *Validator) checkPQC_CodeSigning(result *ValidationResult) {
 		Title:       "Code signing post-quantum readiness",
 		Description: "Assess code signing for post-quantum signatures",
 		Severity:    SeverityMedium,
-		Status:      "Fail",
-		Expected:    "Software signed with PQC algorithms (Dilithium3)",
-		Actual:      "Software signed with RSA/ECDSA only",
-		Remediation: "Implement PQC code signing (Dilithium3) for software distribution",
+		Status:      "Not Assessed",
+		Expected:    "Software signed with ML-DSA (FIPS 204), LMS, or XMSS (SP 800-208)",
+		Actual:      "Not assessed: no release-artifact signing verification ran in this check",
+		Remediation: "Adopt ML-DSA-87 (NSS) or ML-DSA-65/SLH-DSA/LMS/XMSS (non-NSS) for code signing.",
 		References: []string{
 			"NIST-800-53:SC-13",
 			"NIST-800-53:SI-7",
