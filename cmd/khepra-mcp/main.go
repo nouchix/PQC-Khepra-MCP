@@ -296,7 +296,6 @@ func registerToolHandlers(executor *khepramcp.Executor) {
 	executor.RegisterFunc("flight_export", tools.HandleFlightExport)
 	executor.RegisterFunc("owasp_agent_assess", tools.HandleOWASPAgentAssess)
 	executor.RegisterFunc("agent_scan", tools.HandleAgentScan)
-	executor.RegisterFunc("dark_crypto_contribute", tools.HandleDarkCryptoContribute)
 	executor.RegisterFunc("sbom_generate", tools.HandleSBOMGenerate)
 	executor.RegisterFunc("threat_model", tools.HandleThreatModel)
 	executor.RegisterFunc("kasa_start", tools.HandleKASAStart)
@@ -371,8 +370,8 @@ func main() {
 		lic, err := license.ParseMCPLicense()
 		if err != nil {
 			if errors.Is(err, license.ErrNoLicenseKey) {
-				fmt.Println("License Tier: community (free open-source edition)")
-				fmt.Println("Active Tools: 14 open-source tools enabled")
+				fmt.Println("License Tier: community (no key; commercial production use needs one, see LICENSE)")
+				fmt.Println("Active Tools: 14 community tools enabled")
 				fmt.Println("Upgrade URL:  https://souhimbou.ai/billing")
 				return
 			}

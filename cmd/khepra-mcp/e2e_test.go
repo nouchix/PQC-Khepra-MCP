@@ -301,7 +301,7 @@ func TestE2E_Fast(t *testing.T) {
 			"khepra_query_stig", "khepra_get_dag_chain",
 			"nist_map", "dag_attestation", "acp_status",
 			"nhi_inventory", "khepra_query_threat_intel",
-			"owasp_agent_assess", "dark_crypto_contribute",
+			"owasp_agent_assess",
 			"pqc_stig",
 		}
 		have := map[string]bool{}
@@ -457,34 +457,16 @@ func TestE2E_Fast(t *testing.T) {
 	})
 
 	// ── 13. dark_crypto_contribute ────────────────────────────────────────────
-	// Community tier — no license key needed. Uses self-attestation mode
-	// (KHEPRA's own crypto inventory) since no findings are provided.
-	// Works offline: returns a queued receipt if nouchix.ai is unreachable.
-	t.Run("dark_crypto_contribute", func(t *testing.T) {
-		res, err := toolResult(ex(13, "dark_crypto_contribute", map[string]any{}))
-		if err != nil {
-			t.Fatalf("dark_crypto_contribute: %v", err)
+	// Removed: it must refuse to run, whatever the manifest lists.
+	t.Run("dark_crypto_contribute_removed", func(t *testing.T) {
+		if res, err := toolResult(ex(13, "dark_crypto_contribute", map[string]any{})); err == nil {
+			t.Fatalf("removed tool still answers: %v", res)
 		}
-		if id, _ := res["contribution_id"].(string); id == "" {
-			t.Errorf("missing contribution_id")
-		}
-		algos, _ := res["algorithms_catalogued"].(float64)
-		if algos == 0 {
-			t.Errorf("algorithms_catalogued=0 want >0")
-		}
-		privacyGuarantees, _ := res["privacy_guarantees"].([]any)
-		if len(privacyGuarantees) == 0 {
-			t.Errorf("missing privacy_guarantees")
-		}
-		t.Logf("OK — contribution_id=%v algorithms_catalogued=%v risk=%v offline=%v",
-			res["contribution_id"], res["algorithms_catalogued"],
-			res["quantum_risk_level"], res["offline"])
 	})
 
 	// ── 14. pqc_stig ─────────────────────────────────────────────────────────
 	// Community tier — World's First DoD PQC STIG (PQC-01-STIG-V1R1).
-	// Target: pkg/mcp/tools — small dir with known PQC references (ML-DSA-65,
-	// ML-KEM-768 in dark_crypto_contribute.go). Full-project scan belongs in
+	// Target: pkg/mcp/tools — small dir with known PQC references. Full-project scan belongs in
 	// slow_integration_test.go (--timeout 10m).
 	t.Run("pqc_stig", func(t *testing.T) {
 		res, err := toolResult(ex(14, "pqc_stig", map[string]any{

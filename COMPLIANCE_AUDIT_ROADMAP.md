@@ -64,7 +64,7 @@ The five principles from the [Vanta Audit Ready Checklist](https://www.vanta.com
 
 ## 3. Framework Alignment Matrix
 
-The source of truth for control cross-references is `aws-govcloud/DEPLOYMENT_SECURITY_CHECKLIST.md`. The matrix below extends it across all four target frameworks.
+The matrix below maps each control domain across the target frameworks.
 
 | Control Domain | NIST 800-171 | CMMC L1 | CMMC L2 | SOC 2 TSC | FedRAMP Mod | PQC-01-STIG-V1R1 |
 |---|---|---|---|---|---|---|
@@ -130,7 +130,6 @@ Create `evidence/gap_register.md` with columns: `Control | Gap Description | Own
 
 - `ert_readiness` output (NIST 800-171 gaps)
 - `stig_check` CAT I/II findings
-- `aws-govcloud/DEPLOYMENT_SECURITY_CHECKLIST.md` unchecked items
 - Manual review of policies listed in Section 6–9 below
 
 **Exit criterion**: Gap register exists, all Critical vulns remediated, all control owners assigned. Only then proceed to scheduling auditors.
@@ -272,7 +271,7 @@ Run `ert_readiness` and calculate your SPRS (Supplier Performance Risk System) s
 
 #### Access Control (AC) — 22 practices
 - [ ] Implement role-based access control (RBAC) for all KHEPRA production systems
-- [ ] Enforce MFA for all privileged access (already required in `aws-govcloud/DEPLOYMENT_SECURITY_CHECKLIST.md` 1.4)
+- [ ] Enforce MFA for all privileged access
 - [ ] Document and enforce separation of duties between development, staging, and production
 - [ ] Control remote access sessions (VPN with MFA; no direct SSH to production)
 - [ ] **AC.L2-3.1.14**: Route all remote access through managed access control points
@@ -296,7 +295,7 @@ Run `ert_readiness` and calculate your SPRS (Supplier Performance Risk System) s
 **KHEPRA tool**: `drift_detect`, `container_scan`, `stig_check` | **Evidence**: Baseline configuration docs, `evidence/drift_*.json`
 
 #### Identification and Authentication (IA) — 11 practices
-- [ ] Enforce minimum password complexity and rotation (90-day rotation already in `aws-govcloud/DEPLOYMENT_SECURITY_CHECKLIST.md` 1.5)
+- [ ] Enforce minimum password complexity and rotation
 - [ ] Use replay-resistant authentication (MFA satisfies this)
 - [ ] **IA.L2-3.5.4**: Employ replay-resistant authentication mechanisms — KHEPRA's ML-DSA-65 license signing directly demonstrates PQC-grade authentication; document this as evidence
 - [ ] Disable/delete inactive accounts within 30 days
@@ -383,7 +382,7 @@ For FedRAMP Moderate ATO, KHEPRA must run in **Ironbank mode** — `Dockerfile.i
 
 #### Planning (PL)
 - **PL-2**: System Security Plan (SSP) — the SSP is the central FedRAMP document. It must describe every control and how it is implemented. Begin drafting early; it typically runs 200–500 pages
-- Start SSP with the alignment matrix in Section 3 of this document; `aws-govcloud/DEPLOYMENT_SECURITY_CHECKLIST.md` maps to many SSP sections already
+- Start SSP with the alignment matrix in Section 3 of this document
 
 ### FedRAMP Timeline (Realistic)
 
@@ -616,4 +615,4 @@ Understanding the report structure lets NouchiX prepare internal and external st
 
 ---
 
-*Related internal documents: `SECURITY.md` · `docs/PQC-01-STIG-V1R1.md` · `docs/MCP_SECURITY_RUNBOOK.md` · `docs/API_SECURITY.md` · `aws-govcloud/DEPLOYMENT_SECURITY_CHECKLIST.md` · `docs/VULN_BASELINE.md`*
+*Related internal documents: `SECURITY.md` · `docs/PQC-01-STIG-V1R1.md` · `docs/MCP_SECURITY_RUNBOOK.md` · `docs/API_SECURITY.md` · `docs/VULN_BASELINE.md`*

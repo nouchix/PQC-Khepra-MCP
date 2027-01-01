@@ -1,11 +1,11 @@
 {
   "name": "pqc-khepra-mcp",
   "displayName": "PQC-Khepra MCP — Free Post-Quantum Kernel & AI Flight Recorder",
-  "description": "Post-quantum cryptographic signing & autonomous flight recording kernel for AI agents. 14 free open-core tools including ML-DSA-65 post-quantum signing, client-side NDJSON flight recording, and local host/asset discovery. Upgrade to KTOS for the full 100+ tool Master Kernel with STIG/CMMC compliance autopilot.",
+  "description": "Post-quantum cryptographic signing & autonomous flight recording kernel for AI agents. 14 free open-core tools including ML-DSA-87 post-quantum signing, client-side NDJSON flight recording, and local host/asset discovery. Upgrade to KTOS for the full 100+ tool Master Kernel with STIG/CMMC compliance autopilot.",
   "repository": "https://github.com/nouchix/PQC-Khepra-MCP",
   "homepage": "https://adinkhepra.com",
   "version": "2.2.0",
-  "license": "KSCL-1.0",
+  "license": "LicenseRef-KSCL-1.1",
   "categories": [
     "security",
     "compliance",
@@ -18,21 +18,20 @@
     "flight-recorder",
     "attestation",
     "ai-security",
-    "lead-magnet",
     "ktos"
   ],
   "tools": [
     {
       "name": "pqc_keygen",
-      "description": "Generate ML-DSA-65 (FIPS 204) post-quantum keypairs for digital signing"
+      "description": "Generate ML-DSA-87 (FIPS 204) post-quantum keypairs for digital signing"
     },
     {
       "name": "pqc_sign",
-      "description": "Sign arbitrary payloads with post-quantum ML-DSA-65 digital signatures"
+      "description": "Sign arbitrary payloads with post-quantum ML-DSA-87 digital signatures"
     },
     {
       "name": "pqc_verify",
-      "description": "Cryptographically verify ML-DSA-65 post-quantum signatures and agent identities"
+      "description": "Cryptographically verify ML-DSA-87 post-quantum signatures and agent identities"
     },
     {
       "name": "flight_record",

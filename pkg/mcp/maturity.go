@@ -118,17 +118,19 @@ var toolMaturity = map[string]ToolMaturity{
 
 	// Host, scanning, forensics
 	"discover_assets": mReal(""), "enumerate_host": mReal(""), "fingerprint_device": mReal(""),
-	"port_scan":              mReal(""),
-	"forensic_snapshot":      mPartial(auditPending),
-	"vuln_scan":              mPartial("matches manifests against a small built-in CVE table"),
-	"secret_scan":            mPartial("five regex rules"),
-	"container_scan":         mPartial("Dockerfile lint only; image layers are not inspected"),
-	"compliance_scan":        mPartial("four built-in checks"),
-	"packet_analyze":         mPartial(auditPending),
-	"sbom_generate":          mReal("uses syft when installed, otherwise a filesystem walk; the mode is reported"),
-	"owasp_agent_assess":     mPartial(auditPending),
-	"agent_scan":             mPartial(auditPending),
-	"dark_crypto_contribute": mPartial(auditPending),
+	"port_scan":          mReal(""),
+	"forensic_snapshot":  mPartial(auditPending),
+	"vuln_scan":          mPartial("matches manifests against a small built-in CVE table"),
+	"secret_scan":        mPartial("five regex rules"),
+	"container_scan":     mPartial("Dockerfile lint only; image layers are not inspected"),
+	"compliance_scan":    mPartial("four built-in checks"),
+	"packet_analyze":     mPartial(auditPending),
+	"sbom_generate":      mReal("uses syft when installed, otherwise a filesystem walk; the mode is reported"),
+	"owasp_agent_assess": mPartial(auditPending),
+	"agent_scan":         mPartial(auditPending),
+	// Removed. Listed only because the signed manifest still names it; delete
+	// this line when the manifest is next regenerated and signed.
+	"dark_crypto_contribute": mInProgress("removed; this server does not send inventory data anywhere"),
 
 	// PQC primitives
 	"pqc_sign": mReal(""), "pqc_verify": mReal(""), "pqc_keygen": mReal(""),

@@ -121,7 +121,7 @@ func (e *ErrMCPTierInsufficient) Error() string {
 //	nist_map, khepra_query_stig, khepra_query_threat_intel,
 //	discover_assets, owasp_agent_assess, ert_crypto,
 //	agent_record, dag_attestation, khepra_get_dag_chain,
-//	flight_export, dark_crypto_contribute
+//	flight_export
 //
 // ── Pro tier tools (TierPro key) ──────────────────────────────────────────────
 //
@@ -188,7 +188,6 @@ var mcpToolTier = map[string]string{
 	"threat_model":                TierPro,
 	"agent_scan":                  TierPro,
 	"owasp_agent_assess":          TierPro,
-	"dark_crypto_contribute":      TierPro,
 	"ert_crypto":                  TierPro,
 	"ea_threat_score":             TierPro,
 	"ea_risk_summary":             TierPro,
@@ -324,14 +323,6 @@ func AutopilotEnabled(lic *KhepraLicense) bool {
 		return false
 	}
 	return tierAtLeast(lic.Tier, TierPro)
-}
-
-// DarkCryptoContributeEnabled always returns true.
-// Dark Crypto contribution is a Community feature — the primary value exchange:
-// users contribute anonymous crypto inventory; in return they receive global
-// quantum exposure intelligence. Available at all tiers.
-func DarkCryptoContributeEnabled(_ *KhepraLicense) bool {
-	return true
 }
 
 // ─── MCP License Loading ──────────────────────────────────────────────────────

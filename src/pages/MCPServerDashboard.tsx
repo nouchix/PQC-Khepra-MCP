@@ -55,7 +55,6 @@ const MOCK_TOOLS: ToolStatus[] = [
   { name: 'khepra_export_poam', category: 'Evidence', tier: 'sovereign', lastCalledAt: null, callCount: 0, status: 'idle' },
   { name: 'dag_attestation', category: 'DAG Audit', tier: 'community', lastCalledAt: '2m ago', callCount: 3, status: 'pass', latencyMs: 45 },
   { name: 'nist_map', category: 'Control Search', tier: 'community', lastCalledAt: '8m ago', callCount: 12, status: 'pass', latencyMs: 38 },
-  { name: 'dark_crypto_contribute', category: 'Intelligence', tier: 'community', lastCalledAt: null, callCount: 0, status: 'idle' },
 ];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
