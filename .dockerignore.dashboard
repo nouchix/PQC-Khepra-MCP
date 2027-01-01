@@ -31,7 +31,6 @@ models/
 
 # Infrastructure
 deploy/
-aws-govcloud/
 *.tf
 
 # Keys and secrets

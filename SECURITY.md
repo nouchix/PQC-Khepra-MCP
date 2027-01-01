@@ -1,32 +1,45 @@
-# Security Policy — PQC-Khepra-MCP Open-Source Kernel
+# Security policy
 
-## Overview
+## Report a vulnerability
 
-**PQC-Khepra-MCP** is committed to the highest security standards for open-source post-quantum cryptographic primitives, STIG benchmarks, and AI agent assessment tools.
+Write to **security@nouchix.com**. Do not open a public issue.
 
----
+Tell us:
 
-## 🔒 Open-Source Scope & Repository Boundary
+- the version or commit
+- what you found, and what an attacker could do with it
+- the steps to reproduce it, using made-up data
 
-- **Open-Source Scope (`PQC-Khepra-MCP`)**: Released under Apache License 2.0. Contains open-source PQC algorithms (`pkg/adinkra`), the World's First DoD PQC STIG (`pqc_stig`), OWASP Agentic Top 10 assessment, basic asset discovery, and DISA STIG Viewer API queries.
-- **Private Landing Zone (`khepra-trust-os`)**: The private monorepo containing proprietary commercial engines (AI Evidence Objects, Agent Passports, Privileged Enforcement Daemon interposition, CMMC SSP generator, and commercial key management).
-- **Dependency Rule**: `khepra-trust-os` imports this public repository as a Go module. This repository **never** imports private code.
+Describe the problem in words. Please do not send a patch, because we do not accept outside code.
 
----
+Never send classified information, CUI, export-controlled data, customer data, license keys or private keys. If your report cannot be understood without something sensitive, say only that, and we will agree on what to do.
 
-## Cryptographic Standards
+| Step | When |
+|---|---|
+| We confirm that we received your report | Within 48 hours |
+| We give you a first assessment | Within 5 business days |
+| We aim to release a fix for critical and high severity issues | Within 30 days of confirming them |
 
-This kernel relies on NIST post-quantum cryptographic standards:
-- **Digital Signatures**: ML-DSA-65 (NIST FIPS 204)
-- **Key Encapsulation**: CRYSTALS-Kyber-1024 key encapsulation (pre-standard; FIPS 203 ML-KEM-1024 migration in progress)
-- **Hash Functions**: SHA-256 / SHA3-256
+We will agree on a publication date with you, and credit you if you want.
 
----
+## What you may test
 
-## Vulnerability Reporting Process
+- Test only copies that you installed yourself, or systems that you own.
+- Do not test our hosted demo, access other people's data, disrupt services or use social engineering.
+- Stop and tell us if you reach data that is not yours.
 
-If you discover a security vulnerability in this open-source repository:
+We will not take legal action over research that follows this policy. We cannot give permission for systems that belong to others.
 
-1. **Email Disclosures**: Send vulnerability details to `security@souhimbou.ai` / `security@nouchix.com`.
-2. **Response SLA**: Initial triage response within 48 hours.
-3. **Disclosure Policy**: Coordinated vulnerability disclosure. Fix patches are published via GitHub releases.
+## Supported versions
+
+Security fixes go into the newest release. Releases up to v2.1.0 use earlier cryptography and should not be used.
+
+## Cryptography
+
+Signatures use ML-DSA-87 (FIPS 204) and key encapsulation uses ML-KEM-1024 (FIPS 203). This software has no FIPS 140-3 validation certificate.
+
+## Scope
+
+This repository is the public server, under the source-available license in [LICENSE](LICENSE). KTOS is a separate product with its own license. This repository never imports its code.
+
+Other questions: support@nouchix.com (support), sales@nouchix.com (licenses).

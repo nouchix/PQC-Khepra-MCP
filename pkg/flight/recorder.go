@@ -171,6 +171,9 @@ type RecordInput struct {
 // Called by Router.HandleToolCall at step 7 (after attestation).
 func (r *Recorder) Record(in RecordInput) (*FlightFrame, error) {
 	seq := r.seq.Add(1) - 1
+	if in.StartedAt.IsZero() {
+		in.StartedAt = time.Now().UTC()
+	}
 
 	// Build frame ID: SHA3-256(seq + agentID + toolName + timestamp)
 	idSrc := fmt.Sprintf("%d|%s|%s|%s", seq, in.AgentID, in.ToolName, in.StartedAt.UTC().Format(time.RFC3339Nano))
@@ -212,7 +215,7 @@ func (r *Recorder) Record(in RecordInput) (*FlightFrame, error) {
 		ErrorSummary:    in.ErrorSummary,
 		Warnings:        in.Warnings,
 		DAGNodeID:       in.DAGNodeID,
-		IsSigned:        in.IsSigned,
+		IsSigned:        in.IsSigned || r.hasKey(),
 		SignatureAlgo:   sigAlgo,
 		ControlsMapped:  ControlsForScope(in.ToolScope),
 		Algorithm:       sigAlgo,

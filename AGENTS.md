@@ -38,7 +38,7 @@
    - `mathematically non-repudiable`, `mathematically proven`
 3. **Fixed Legal & Regulatory Facts (Never Deviate):**
    - **SDVOSB:** "SDVOSB-eligible (SBA VetCert application pending)" — NEVER "certified SDVOSB".
-   - **Patent:** "Patent Pending · U.S. Provisional Application No. 63/942,886 (EFS ID: 73565085)" — NEVER cite design patent numbers (`29/`).
+   - **Patent:** "Patent pending: U.S. Patent Application No. 19/934,209" — NEVER cite design patent numbers (`29/`).
    - **FIPS:** "Inheriting the Go FIPS 140-3 Cryptographic Module (module v1.26.0 currently in process under CAVP A8028)."
    - **Founder:** "M.S. candidate in Digital Forensics & Cybersecurity, University at Albany (NSA CAE-CDE program), expected completion Dec 2026."
    - **Keys:** Filesystem permissioned storage (`0600`); HSM/KMS integration is on the roadmap.
@@ -57,13 +57,15 @@ NOT VERIFIED / OPEN QUESTIONS: <list, or "none">
 
 # PQC-Khepra-MCP — Agent Trajectory & Architectural Boundary
 
-You are working in **`PQC-Khepra-MCP`**: the open-source, public Model Context Protocol (MCP) server kernel carrying post-quantum cryptographic (PQC) primitives and DoD compliance tools.
+You are working in **`PQC-Khepra-MCP`**: the public, source-available Model Context Protocol (MCP) server kernel carrying post-quantum cryptographic (PQC) primitives and DoD compliance tools.
 
 ## Architectural Boundaries & Rules
 
-1. **Public Open-Source Scope**:
-   - Contains open-source PQC algorithms (`pkg/adinkra`), DoD PQC STIG (`pqc_stig`), OWASP Agent Assessment, NIST SP 800-53 mapping, and basic asset discovery tools.
-   - Licensed under Apache 2.0.
+1. **Public Source-Available Scope**:
+   - Contains PQC algorithms (`pkg/adinkra`), DoD PQC STIG (`pqc_stig`), OWASP Agent Assessment, NIST SP 800-53 mapping, and basic asset discovery tools.
+   - Source-available under KSCL-1.1 (see `LICENSE`). Free for learning, research, evaluation, testing and sharing; commercial production use needs a license key. Never call it "open source", Apache or AGPL.
+   - Closed to outside contributions. Never merge or copy code from an outside pull request, patch or issue.
+   - Never add classified information, CUI, employer or customer material, or classification markings to this repository.
 
 2. **Strict Dependency Boundary**:
    - **This repo NEVER imports `khepra-trust-os`**.

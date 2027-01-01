@@ -60,7 +60,7 @@ LABEL org.opencontainers.image.title="KHEPRA MCP Server" \
       org.opencontainers.image.description="Sovereign compliance engine with 36,195 STIG/CCI/NIST/CMMC mappings. Air-gappable. Zero token costs." \
       org.opencontainers.image.url="https://nouchix.com" \
       org.opencontainers.image.source="https://github.com/nouchix/PQC-Khepra-MCP" \
-      org.opencontainers.image.licenses="KSCL-1.0" \
+      org.opencontainers.image.licenses="LicenseRef-KSCL-1.1" \
       org.opencontainers.image.vendor="NouchiX / SecRed Knowledge Inc." \
       io.modelcontextprotocol.server.name="io.github.nouchix/pqc-khepra-mcp"
 

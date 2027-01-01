@@ -34,7 +34,7 @@ pkg/attestenvelope/` | PQC primitives (ML-DSA/ML-KEM wrappers) the kernel signs/
 | All other 70 `pkg/*` packages | → private `core/` per its README order | Product planes, commercial, long tail |
 | All other 23 `cmd/*` binaries | → private | Operators, license issuance, ceremonies, agents |
 | `MEMORY.md`, `Whitepaper.md`, `mcp-registry.json` internals, `adinkhepra.py`, `patch_validator.py`, `fix-*.go`, `check_desc.go` | → private / delete | Internal memory, roadmap, tooling — classic not-need-to-know |
-| `aws-govcloud/`, `deploy/`, all non-MCP Dockerfiles (`fips`, `ironbank*`, `hub`, `dashboard`, `apiserver`, `mobile`, `phantom`), `docker-compose.yml` | → private `deploy/` | Deployment internals reveal customer architecture |
+| `deploy/`, all non-MCP Dockerfiles (`fips`, `ironbank*`, `hub`, `dashboard`, `apiserver`, `mobile`, `phantom`), `docker-compose.yml` | → private `deploy/` | Deployment internals reveal customer architecture |
 | `src/`, `packages/`, `public/` (Next.js UI + static consoles), `package.json`, next/postcss/eslint configs | → private / delete | Console (khepra-trust-os) is the only operator surface; static consoles were the direct-egress offenders |
 | `adinkhepra_master*.pub` + `.json` | → private key-management docs | Public keys aren't secret, but ceremony artifacts invite questions the public repo shouldn't answer |
 | `LICENSE` (KHEPRA Master License Agreement v3.0) | stays here (private repo) | The extracted kernel gets Apache-2.0 (§4) |

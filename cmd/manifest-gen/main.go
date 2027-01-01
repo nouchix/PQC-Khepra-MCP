@@ -444,15 +444,6 @@ func main() {
 			},
 		},
 
-		// ── Dark Crypto Intelligence Network ──────────────────────────────────
-		{
-			Name:           "dark_crypto_contribute",
-			Description:    "Privacy-preserving contribution of anonymized crypto inventory to the Dark Crypto Intelligence Network. No sensitive data leaves the machine. Returns global quantum exposure rank.",
-			RiskClass:      "read_only", Scope: "community:contribute",
-			SchemaVersion:       "2.0.0", SchemaHash: hash("dark_crypto_contribute"),
-			AllowedBackend: "in-process", TimeoutMs: 30000,
-		},
-
 		// ── SBOM Generation ───────────────────────────────────────────────────
 		{
 			Name:           "sbom_generate",
