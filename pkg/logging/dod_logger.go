@@ -206,9 +206,16 @@ func formatValue(v any) string {
 func argsToAttrs(args []any) []slog.Attr {
 	attrs := make([]slog.Attr, 0, len(args)/2)
 	for i := 0; i+1 < len(args); i += 2 {
-		key := args[i].(string)
+		key := SanitizeForLog(args[i].(string))
 		val := args[i+1]
-		attrs = append(attrs, slog.Any(key, val))
+		switch v := val.(type) {
+		case string:
+			attrs = append(attrs, slog.String(key, SanitizeForLog(v)))
+		case error:
+			attrs = append(attrs, slog.String(key, SanitizeForLog(v.Error())))
+		default:
+			attrs = append(attrs, slog.Any(key, val))
+		}
 	}
 	return attrs
 }

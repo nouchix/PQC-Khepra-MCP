@@ -159,24 +159,9 @@ func (a *GrypeAdapter) MatchVulnerabilities(ctx context.Context, target string) 
 		return nil, nil, fmt.Errorf("sca/grype: target path is required")
 	}
 
-	absTarget, err := filepath.Abs(target)
+	absTarget, err := resolveInWorkingDir(target)
 	if err != nil {
-		return nil, nil, fmt.Errorf("sca/grype: cannot resolve path: %w", err)
-	}
-	absTarget = filepath.Clean(absTarget)
-
-	// Verify the resolved path stays within the current working directory tree.
-	cwd, _ := os.Getwd()
-	if cwd != "" {
-		rel, err := filepath.Rel(filepath.Clean(cwd), absTarget)
-		if err != nil || strings.HasPrefix(rel, "..") {
-			return nil, nil, fmt.Errorf("sca/grype: target path escapes working directory: %s", target)
-		}
-	}
-
-	// Verify target exists and is accessible (stat is required before use)
-	if _, err := os.Stat(absTarget); err != nil {
-		return nil, nil, fmt.Errorf("sca/grype: target does not exist: %w", err)
+		return nil, nil, fmt.Errorf("sca/grype: %w", err)
 	}
 
 	// ── Load vulnerability database ──────────────────────────────────

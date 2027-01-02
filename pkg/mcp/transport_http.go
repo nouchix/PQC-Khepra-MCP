@@ -39,6 +39,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	khlog "github.com/nouchix/PQC-Khepra-MCP/pkg/logging"
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/mcp/kernelports"
 )
 
@@ -777,12 +778,7 @@ func extractRemoteAddr(r *http.Request) string {
 // sanitizeForLog strips newlines and tabs from user-controlled strings
 // before logging to prevent log injection (CWE-117).
 func sanitizeForLog(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r == '\n' || r == '\r' || r == '\t' {
-			return ' '
-		}
-		return r
-	}, s)
+	return khlog.SanitizeForLog(s)
 }
 
 // writeJSONError writes a JSON-RPC error response.

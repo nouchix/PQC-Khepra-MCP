@@ -392,7 +392,7 @@ async function runLayer(L){
   const ls=document.getElementById("ls-"+L.id),lb=document.getElementById("lb-"+L.id);
   ls.className="lstat run";ls.textContent="SCANNING";ti(L.n);
   const step=100/L.msgs.length;
-  for(let i=0;i<L.msgs.length;i++){await dl(L.dur/L.msgs.length);tp("  "+E.gy+"->"+E._+" "+L.msgs[i]);lb.style.width=((i+1)*step)+"%"}
+  for(let i=0;i<L.msgs.length;i++){await dl(L.dur/L.msgs.length);tp("  "+E.gy+"->"+E._+" "+L.msgs[i]);lb.style.width=((i+1)*step)+"%";}
   ls.className="lstat done";ls.textContent="DONE";lb.classList.add("ok");tok(L.n+" - complete");tp("");
   addNode(L.n,"flight",[{c:"c",t:"ERT"},{c:"p",t:"SIGNED"}]);
 }
@@ -623,9 +623,7 @@ ${poamNo.map(f=>`### ${f.id} — ${f.t}
 - SPRS Weight: ${f.pts} points
 - Exposure: $${f.exp.toLocaleString()}
 - Status: FAIL — NON-POA&M — REMEDIATE BEFORE ASSESSMENT
-- Remediation: ${f.r}`).join("
-
-")}
+- Remediation: ${f.r}`).join("\n\n")}
 
 ## POA&M-Eligible Findings
 These ${poamYes.length} findings may be addressed via a formal POA&M with milestones.
@@ -636,9 +634,7 @@ ${poamYes.map(f=>`### ${f.id} — ${f.t}
 - SPRS Weight: ${f.pts} points
 - Exposure: $${f.exp.toLocaleString()}
 - Remediation: ${f.r}
-- POA&M Milestone: 90 days from assessment`).join("
-
-")}
+- POA&M Milestone: 90 days from assessment`).join("\n\n")}
 
 ## Assessor Statement
 This analysis was produced by KHEPRA ERT v2.0 using NIST SP 800-171 DoD Assessment
@@ -702,8 +698,7 @@ Starting score: 110 (all practices passing)
 
 | NIST Practice | Control | Severity | Points Deducted | Finding |
 |---|---|---|---|---|
-${[...new Set(FX.map(f=>f.nist))].map(n=>{const f=FX.find(x=>x.nist===n);return `| ${n} | ${f.ctrl} | ${f.sev} | -${f.pts} | ${f.id}: ${f.t} |`;}).join("
-")}
+${[...new Set(FX.map(f=>f.nist))].map(n=>{const f=FX.find(x=>x.nist===n);return `| ${n} | ${f.ctrl} | ${f.sev} | -${f.pts} | ${f.id}: ${f.t} |`;}).join("\n")}
 
 **Total Deducted: -${sprsDeduct} points**
 **Final SPRS Score: ${sprsScore} / 110**
@@ -806,7 +801,7 @@ ${sig()}
   folder.file("12-dag-viewer.html",
 `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <title>KHEPRA DAG Evidence — ${pkg_id}</title>
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"><\/script>
 <style>body{background:#050c16;color:#e0eaf5;font-family:monospace;margin:0}
 #info{padding:12px 18px;border-bottom:1px solid rgba(26,159,232,.3);font-size:12px}
 #info span{color:#1a9fe8}svg{width:100%;height:calc(100vh - 60px)}
@@ -827,7 +822,7 @@ const node=svg.append("g").selectAll("g").data(nodes).enter().append("g").attr("
 node.append("circle").attr("r",10).attr("fill",d=>(cm[d.type]||cm.default)+"22").attr("stroke",d=>cm[d.type]||cm.default);
 node.append("title").text(d=>d.label+"\\n"+d.hash);
 sim.on("tick",()=>{link.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);node.attr("transform",d=>"translate("+d.x+","+d.y+")")});
-</script></body></html>`);
+<\/script></body></html>`);
   await dl(200);
 
   // ── Manifest ────────────────────────────────────────────────────────────────

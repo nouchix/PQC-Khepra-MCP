@@ -10,12 +10,12 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strings"
 	"sync"
 	"time"
 
 	"golang.org/x/crypto/sha3"
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/license"
+	khlog "github.com/nouchix/PQC-Khepra-MCP/pkg/logging"
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/mcp/kernelports"
 )
 
@@ -783,10 +783,5 @@ var _ = hex.EncodeToString // suppress unused import
 // sanitizeLog removes newline characters from user-controlled strings before
 // logging to prevent log injection attacks (CWE-117 / CodeQL go/log-injection).
 func sanitizeLog(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r == '\n' || r == '\r' || r == '\t' {
-			return ' '
-		}
-		return r
-	}, s)
+	return khlog.SanitizeForLog(s)
 }

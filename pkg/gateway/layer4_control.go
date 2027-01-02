@@ -6,7 +6,6 @@
 package gateway
 
 import (
-	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -247,6 +246,10 @@ func (c *ControlLayer) getOrCreateLimiter(identityID string) *RateLimiter {
 	return limiter
 }
 
+// maxBackoffShift bounds the exponential backoff at 2^30 seconds, far above any
+// sensible MaxBackoffDuration and well inside time.Duration's range.
+const maxBackoffShift = 30
+
 // applyBackoff applies exponential backoff
 func (c *ControlLayer) applyBackoff(limiter *RateLimiter) {
 	limiter.BackoffCount++
@@ -254,8 +257,14 @@ func (c *ControlLayer) applyBackoff(limiter *RateLimiter) {
 	var backoffDuration time.Duration
 	switch c.rateLimitConfig.BackoffStrategy {
 	case "exponential":
-		// Exponential: 1s, 2s, 4s, 8s, ... capped at max
-		backoffDuration = time.Duration(1<<limiter.BackoffCount) * time.Second
+		// Exponential: 2s, 4s, 8s, ... capped at max. BackoffCount never
+		// resets, so bound the shift: an unbounded one overflows after 33
+		// violations and yields a backoff in the past.
+		shift := limiter.BackoffCount
+		if shift > maxBackoffShift {
+			shift = maxBackoffShift
+		}
+		backoffDuration = time.Duration(1<<shift) * time.Second
 	case "linear":
 		backoffDuration = time.Duration(limiter.BackoffCount) * time.Second
 	default:
@@ -267,9 +276,9 @@ func (c *ControlLayer) applyBackoff(limiter *RateLimiter) {
 	}
 
 	limiter.BackoffUntil = time.Now().Add(backoffDuration)
-	idHash := sha256.Sum256([]byte(limiter.IdentityID))
-	log.Printf("[CONTROL] Applied backoff to client sha256:%.8x: %v (count: %d)",
-		idHash[:4], backoffDuration, limiter.BackoffCount)
+	// Same masked form as the [AUTH] log lines, so the two can be correlated.
+	log.Printf("[CONTROL] Applied backoff to client %q: %v (count: %d)",
+		maskID(limiter.IdentityID), backoffDuration, limiter.BackoffCount)
 }
 
 // UpdateTrustScore updates the trust score multiplier for an identity

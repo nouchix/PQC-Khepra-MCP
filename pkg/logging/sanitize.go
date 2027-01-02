@@ -18,12 +18,10 @@ import "strings"
 //
 //	log.Printf("[MCP] tool=%q agent=%q", SanitizeForLog(toolName), SanitizeForLog(agentID))
 func SanitizeForLog(s string) string {
-	return strings.Map(func(r rune) rune {
-		switch r {
-		case '\n', '\r', '\t', '\x00':
-			return ' '
-		default:
-			return r
-		}
-	}, s)
+	// Explicit ReplaceAll calls rather than strings.Map: static analysis
+	// recognises this form as a newline sanitizer.
+	s = strings.ReplaceAll(s, "\n", " ")
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\t", " ")
+	return strings.ReplaceAll(s, "\x00", " ")
 }

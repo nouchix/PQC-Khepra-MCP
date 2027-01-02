@@ -141,24 +141,9 @@ func (a *SyftAdapter) GenerateSBOM(ctx context.Context, projectPath string) (*Cy
 		return nil, nil, fmt.Errorf("sca/syft: projectPath is required")
 	}
 
-	absPath, err := filepath.Abs(projectPath)
+	absPath, err := resolveInWorkingDir(projectPath)
 	if err != nil {
-		return nil, nil, fmt.Errorf("sca/syft: cannot resolve path: %w", err)
-	}
-	// #425 Path traversal: clean + confine to the originally requested working dir.
-	// Confine path to current working directory tree to prevent path traversal
-	cwd, err := os.Getwd()
-	if err == nil && cwd != "" {
-		rel, rErr := filepath.Rel(filepath.Clean(cwd), absPath)
-		if rErr != nil || strings.HasPrefix(rel, "..") {
-			return nil, nil, fmt.Errorf("sca/syft: path %s escapes working directory: %w", projectPath, rErr)
-		}
-	}
-
-	// Verify path exists
-	_, err = os.Stat(absPath)
-	if err != nil {
-		return nil, nil, fmt.Errorf("sca/syft: path does not exist: %w", err)
+		return nil, nil, fmt.Errorf("sca/syft: %w", err)
 	}
 
 	// ── Cache check ────────────────────────────────────────────────────

@@ -12,7 +12,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/nouchix/PQC-Khepra-MCP/pkg/kms"
 )
@@ -93,6 +92,17 @@ func decompressProject(r io.Reader, targetDir string) error {
 	}
 	defer gr.Close()
 
+	// Extract through an os.Root: it refuses ".." paths, absolute paths and
+	// symlinks that lead outside targetDir.
+	if err := os.MkdirAll(targetDir, 0755); err != nil {
+		return err
+	}
+	root, err := os.OpenRoot(targetDir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+
 	tr := tar.NewReader(gr)
 
 	for {
@@ -104,30 +114,28 @@ func decompressProject(r io.Reader, targetDir string) error {
 			return err
 		}
 
-		// #428 Zip Slip: reject paths that escape the target directory.
-		cleanTarget := filepath.Clean(filepath.Join(targetDir, header.Name))
-		rel, err := filepath.Rel(filepath.Clean(targetDir), cleanTarget)
-		if err != nil || strings.HasPrefix(rel, "..") || !filepath.IsLocal(header.Name) {
+		if !filepath.IsLocal(header.Name) {
 			return fmt.Errorf("zip slip: illegal archive path %q", header.Name)
 		}
-		if err := extractEntry(tr, header, cleanTarget); err != nil {
+		if err := extractEntry(root, tr, header); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func extractEntry(tr *tar.Reader, header *tar.Header, target string) (err error) {
+func extractEntry(root *os.Root, tr *tar.Reader, header *tar.Header) (err error) {
+	target := filepath.Clean(header.Name)
 	switch header.Typeflag {
 	case tar.TypeDir:
-		return os.MkdirAll(target, 0755)
+		return root.MkdirAll(target, 0755)
 	case tar.TypeReg:
 		dir := filepath.Dir(target)
-		if err := os.MkdirAll(dir, 0755); err != nil {
+		if err := root.MkdirAll(dir, 0755); err != nil {
 			return err
 		}
 
-		f, err := os.OpenFile(target, os.O_CREATE|os.O_RDWR, os.FileMode(header.Mode))
+		f, err := root.OpenFile(target, os.O_CREATE|os.O_TRUNC|os.O_RDWR, os.FileMode(header.Mode)&os.ModePerm)
 		if err != nil {
 			return err
 		}

@@ -382,23 +382,20 @@ func RunBuiltInContainerScan(imagePath string) (*audit.ContainerFindings, error)
 func scanDockerfile(path string) []string {
 	var issues []string
 
-	// Look for Dockerfile
-	dockerfilePath := path
-	if !strings.Contains(path, "Dockerfile") {
-		dockerfilePath = filepath.Join(path, "Dockerfile")
+	// path is either a Dockerfile or the directory that holds one.
+	dir, name := path, "Dockerfile"
+	if strings.Contains(filepath.Base(path), "Dockerfile") {
+		dir, name = filepath.Dir(path), filepath.Base(path)
 	}
 
-	// #427 Uncontrolled path: clean and confine the path.
-	// filepath.Clean prevents .. traversal; the HasPrefix check ensures the
-	// final path stays within the originally requested directory.
-	dockerfilePath = filepath.Clean(dockerfilePath)
-	cleanBase := filepath.Clean(path)
-	rel, err := filepath.Rel(cleanBase, dockerfilePath)
-	if err != nil || strings.HasPrefix(rel, "..") || strings.Contains(rel, "..") {
-		// Path escaped the directory — return no issues silently
+	// Read through an os.Root so a Dockerfile symlink cannot point the scan at
+	// a file outside its own directory.
+	root, err := os.OpenRoot(dir)
+	if err != nil {
 		return issues
 	}
-	data, err := os.ReadFile(dockerfilePath)
+	defer root.Close()
+	data, err := root.ReadFile(name)
 	if err != nil {
 		return issues
 	}
