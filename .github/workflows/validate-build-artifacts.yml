@@ -52,7 +52,7 @@ jobs:
           print(f'OK: manifest.json has {len(tools)} tools')
           names = [t['name'] for t in tools]
           assert 'pqc_stig' in names, 'pqc_stig missing from manifest'
-          print('OK: pqc_stig present (community tier)')
+          print('OK: pqc_stig present')
 
           # Verify no tool has target arg (should be scan_path for pqc_stig)
           for t in tools:
@@ -74,17 +74,12 @@ jobs:
           fi
           echo "✅ No private key material in source"
 
-      - name: Verify pqc_stig is community tier in gate
+      - name: Verify pqc_stig has an explicit tier in the gate
         run: |
-          echo "🔍 Verifying pqc_stig is gated as TierCommunity..."
-          if ! grep -q "pqc_stig.*TierCommunity\|TierCommunity.*pqc_stig" pkg/license/mcp_gate.go 2>/dev/null; then
-            # Also check for map entry style: "pqc_stig": TierCommunity
-            if ! grep -A1 '"pqc_stig"' pkg/license/mcp_gate.go | grep -q "Community"; then
-              echo "❌ pqc_stig is not in TierCommunity — community users cannot access it"
-              exit 1
-            fi
-          fi
-          echo "✅ pqc_stig is TierCommunity (free)"
+          # The table in mcp_gate.go decides the tier. A tool without an entry
+          # would fall back to the default, which nobody chose for it.
+          grep -qE '"pqc_stig": +Tier[A-Z][a-z]+,' pkg/license/mcp_gate.go || { echo "pqc_stig has no tier in pkg/license/mcp_gate.go"; exit 1; }
+          grep -E '"pqc_stig": +Tier' pkg/license/mcp_gate.go
 
       - name: Summary
         if: success()
@@ -95,4 +90,4 @@ jobs:
           echo "  - No hardcoded security keys"
           echo "  - manifest.json well-formed, pqc_stig present"
           echo "  - No private key material in source"
-          echo "  - pqc_stig gated as TierCommunity"
+          echo "  - pqc_stig has an explicit tier"

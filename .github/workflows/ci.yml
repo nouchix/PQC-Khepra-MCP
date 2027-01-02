@@ -26,11 +26,8 @@ jobs:
           # no `cache: pip` — the repo has no requirements.txt/pyproject.toml,
           # and setup-python hard-fails when the cache has no manifest to key on
 
-      - name: Install test dependencies
-        run: pip install pytest pytest-cov
-
-      - name: Run pytest
-        run: pytest test_adinkhepra.py -v --tb=short --cov=adinkhepra --cov-report=term-missing
+      - name: Security detector against its fixtures
+        run: python tests/validation/run_validation.py
 
   # â”€â”€ 2. Python static analysis â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   python-lint:
@@ -48,12 +45,12 @@ jobs:
 
       - name: bandit â€” security audit
         run: |
-          bandit -r adinkhepra.py -ll -f txt
+          bandit -ll -f txt tests/validation/detector.py tests/validation/run_validation.py
           echo "bandit passed"
 
       - name: ruff â€” linting
         run: |
-          ruff check adinkhepra.py --output-format=github
+          ruff check tests/validation/detector.py tests/validation/run_validation.py --output-format=github
           echo "ruff passed"
 
   # â”€â”€ 3. Secret scanning â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

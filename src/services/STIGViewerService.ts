@@ -141,19 +141,28 @@ export class STIGViewerService {
 
       if (error) throw error;
 
-      // Mock response for demo - in production this would come from STIG Viewer API
+      // A result with a missing number is refused: it must never be filled in.
+      const measured = (value: unknown, name: string): number => {
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          throw new Error(`The scan did not return ${name}`);
+        }
+        return value;
+      };
+      if (!data?.version || !data?.stig_version) {
+        throw new Error('The scan did not return the version of the platform and of its STIG');
+      }
       return {
         platform: platform,
-        version: data?.version || '2.6',
-        stigVersion: data?.stig_version || 'V2R6',
-        totalRules: data?.total_rules || 284,
-        applicableRules: data?.applicable_rules || 267,
-        complianceScore: data?.compliance_score || 85,
+        version: data.version,
+        stigVersion: data.stig_version,
+        totalRules: measured(data.total_rules, 'the number of rules'),
+        applicableRules: measured(data.applicable_rules, 'the number of applicable rules'),
+        complianceScore: measured(data.compliance_score, 'a compliance score'),
         findings: {
-          open: data?.findings?.open || 23,
-          notApplicable: data?.findings?.not_applicable || 17,
-          notAFinding: data?.findings?.not_a_finding || 195,
-          notReviewed: data?.findings?.not_reviewed || 49
+          open: measured(data.findings?.open, 'the number of open findings'),
+          notApplicable: measured(data.findings?.not_applicable, 'the number of rules that do not apply'),
+          notAFinding: measured(data.findings?.not_a_finding, 'the number of passed rules'),
+          notReviewed: measured(data.findings?.not_reviewed, 'the number of rules not reviewed')
         }
       };
     } catch (error) {
