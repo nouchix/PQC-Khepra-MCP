@@ -174,6 +174,9 @@ func (auth *AuthLayer) authenticateEnrollment(r *http.Request) (*Identity, error
 	if token == "" {
 		return nil, errors.New("no enrollment token")
 	}
+	if len(token) < 8 {
+		return nil, errors.New("invalid enrollment token")
+	}
 	return &Identity{ID: "enrolling-" + token[:8], Type: "enrollment", TrustScore: 0.3, Permissions: []string{"register"}}, nil
 }
 

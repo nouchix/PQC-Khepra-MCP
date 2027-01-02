@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"log"
 	"net/http"
 	"os"
 	"strconv"
@@ -36,17 +37,9 @@ var globalPoller *scada.Poller
 
 // initSCADAPoller starts the background Modbus poller and wires the HTTP endpoints.
 func initSCADAPoller(mux *http.ServeMux) {
-	host   := getenv("SCADA_HOST", "10.187.242.136")
+	host   := getenv("SCADA_HOST", "127.0.0.1")
 	port   := getenvInt("SCADA_PORT", 502)
-	// #414 Integer narrowing: unitID must fit in [0,255] (Modbus unit ID range).
-	// Clamp before casting to byte to prevent silent truncation.
-	unitIDInt := getenvInt("SCADA_UNIT_ID", 2)
-	if unitIDInt < 0 {
-		unitIDInt = 0
-	} else if unitIDInt > 255 {
-		unitIDInt = 255
-	}
-	unitID := byte(unitIDInt)
+	unitID := getenvUint8("SCADA_UNIT_ID", 2)
 
 	globalPoller = scada.NewPoller(scada.Config{
 		Host:   host,
@@ -162,6 +155,22 @@ func getenv(key, def string) string {
 		return v
 	}
 	return def
+}
+
+// getenvUint8 reads an 8-bit value such as a Modbus unit ID. A value outside
+// [0,255] is a configuration mistake: it is reported and the default used, never
+// clamped, because clamping could address a different device (0 is broadcast).
+func getenvUint8(key string, def uint8) uint8 {
+	v := os.Getenv(key)
+	if v == "" {
+		return def
+	}
+	n, err := strconv.ParseUint(v, 10, 8)
+	if err != nil {
+		log.Printf("[SCADA] %s is not a number from 0 to 255; using default %d", key, def)
+		return def
+	}
+	return uint8(n)
 }
 
 func getenvInt(key string, def int) int {

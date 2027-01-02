@@ -109,7 +109,7 @@ func SendFulfillmentEmail(details FulfillmentDetails) error {
 					return nil
 				}
 				fbBody, _ := io.ReadAll(fallbackResp.Body)
-				log.Printf("[FULFILLMENT] Fallback retry error (Status %d): %s", fallbackResp.StatusCode, string(fbBody))
+				log.Printf("[FULFILLMENT] Fallback retry error (Status %d): %s", fallbackResp.StatusCode, khlog.SanitizeForLog(string(fbBody)))
 			}
 		}
 		return fmt.Errorf("resend email dispatch failed with status %d: %s", resp.StatusCode, string(body))

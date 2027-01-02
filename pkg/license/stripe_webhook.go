@@ -212,12 +212,12 @@ func StripeWebhookGinHandler(deps *StripePipelineDeps) gin.HandlerFunc {
 				if errors.Is(err, ErrPaymentNotSettled) {
 					// Async payment methods complete checkout before the money
 					// arrives; fulfillment happens on async_payment_succeeded.
-					log.Printf("[STRIPE] session %s not paid yet: %v", khlog.SanitizeForLog(session.ID), err)
+					log.Printf("[STRIPE] session %s not paid yet: %s", khlog.SanitizeForLog(session.ID), khlog.SanitizeForLog(err.Error()))
 					c.JSON(http.StatusOK, gin.H{"received": true, "status": "awaiting_payment"})
 					return
 				}
 				processedEvents.release(event.ID) // let Stripe's retry try again
-				log.Printf("[FULFILLMENT-ERR] Error processing checkout session %s: %v", khlog.SanitizeForLog(session.ID), err)
+				log.Printf("[FULFILLMENT-ERR] Error processing checkout session %s: %s", khlog.SanitizeForLog(session.ID), khlog.SanitizeForLog(err.Error()))
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "processing_failed"})
 				return
 			}

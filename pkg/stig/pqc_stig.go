@@ -20,6 +20,7 @@ import (
 	"crypto/x509"
 	"encoding/pem"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -496,11 +497,7 @@ func (v *Validator) checkPQC_030020(result *ValidationResult) {
 		"rotation", "Rotation", "rotate_key", "key_lifetime",
 		"expiry", "Expiry", "TTL", "max_age",
 	}
-	docsDir := filepath.Join(v.targetPath, "docs")
-	hasRotationDocs := false
-	if _, err := os.Stat(docsDir); err == nil {
-		hasRotationDocs = scanDirForPatterns(docsDir, docPatterns)
-	}
+	hasRotationDocs := scanDirForPatterns(v.targetPath, "docs", docPatterns)
 	hasRotationCode := scanSourceContainsAny(v.targetPath, docPatterns)
 
 	if hasRotationDocs || hasRotationCode {
@@ -680,14 +677,16 @@ func scanSourceForPresence(dir string, patterns []string) []string {
 }
 
 
-// scanDirForPatterns searches a directory (non-recursively, just docs) for patterns.
-func scanDirForPatterns(dir string, patterns []string) bool {
-	root, err := os.OpenRoot(dir)
+// scanDirForPatterns searches base/sub (non-recursively, just docs) for patterns.
+// All access goes through an os.Root on base, so symlinks that lead outside the
+// scan target are not followed. A missing directory counts as no match.
+func scanDirForPatterns(base, sub string, patterns []string) bool {
+	root, err := os.OpenRoot(base)
 	if err != nil {
 		return false
 	}
 	defer root.Close()
-	entries, err := os.ReadDir(dir)
+	entries, err := fs.ReadDir(root.FS(), sub)
 	if err != nil {
 		return false
 	}
@@ -695,7 +694,7 @@ func scanDirForPatterns(dir string, patterns []string) bool {
 		if e.IsDir() {
 			continue
 		}
-		data, err := root.ReadFile(e.Name())
+		data, err := root.ReadFile(filepath.Join(sub, e.Name()))
 		if err != nil {
 			continue
 		}

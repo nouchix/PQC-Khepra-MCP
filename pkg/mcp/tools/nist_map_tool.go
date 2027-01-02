@@ -166,13 +166,13 @@ func (idx *ControlIndex) Search(query string, topK int, frameworkFilter string) 
 	if topK > len(results) {
 		topK = len(results)
 	}
-	out := make([]SearchResult, 0, topK)
-	for i := 0; i < topK; i++ {
+	out := []SearchResult{}
+	for i, res := range results[:topK] {
 		out = append(out, SearchResult{
-			Control:  results[i].rec,
-			Score:    math.Round(results[i].score*1000) / 1000,
+			Control:  res.rec,
+			Score:    math.Round(res.score*1000) / 1000,
 			Rank:     i + 1,
-			Snippets: extractSnippets(results[i].rec, queryTokens),
+			Snippets: extractSnippets(res.rec, queryTokens),
 		})
 	}
 	return out
