@@ -12,13 +12,13 @@ detector (detector.py) over labelled fixtures and asserts BOTH failure modes:
 It prints a confusion matrix with precision/recall and exits non-zero on ANY
 false negative or false positive, or if there are no fixtures (guards a silent no-op).
 """
+import glob
 import os
 import sys
-import glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import detector  # noqa: E402
+import detector
 
 # fail-fixture directory name -> category the detector must report.
 CATEGORY_MAP = {

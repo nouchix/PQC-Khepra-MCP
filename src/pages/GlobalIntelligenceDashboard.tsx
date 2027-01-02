@@ -156,8 +156,8 @@ const GlobalIntelligenceDashboard = () => {
                                 <div className="space-y-1">
                                     <p className="text-sm text-gray-500">Cross-Network Vulnerable Assets</p>
                                     <p className="text-3xl font-bold text-red-500">
-                                        {intelligence?.vulnerableAssetsCount || 0}
-                                        <span className="text-sm text-red-500/50">/{intelligence?.totalAssets || 1204}</span>
+                                        {intelligence?.vulnerableAssetsCount ?? '—'}
+                                        <span className="text-sm text-red-500/50">/{intelligence?.totalAssets ?? '—'}</span>
                                     </p>
                                 </div>
                                 <Button size="sm" variant="destructive" className="bg-red-600 hover:bg-red-700">

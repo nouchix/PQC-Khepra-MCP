@@ -71,7 +71,7 @@ type AuthConfig struct {
 
 	// API Key Authentication
 	APIKeyHeader          string `json:"api_key_header"` // "X-Khepra-API-Key"
-	APIKeyHashAlgorithm   string `json:"api_key_hash_algorithm"` // "argon2id"
+	APIKeyHashAlgorithm   string `json:"api_key_hash_algorithm"` // "sha384"; informational, see hashAPIKey
 
 	// Enrollment Token (for auto-registration)
 	EnrollmentTokenHeader string `json:"enrollment_token_header"` // "X-Khepra-Enrollment-Token"
@@ -246,7 +246,7 @@ func DefaultConfig() *Config {
 		Auth: AuthConfig{
 			RequireMTLS:           false, // Enable for production
 			APIKeyHeader:          "X-Khepra-API-Key",
-			APIKeyHashAlgorithm:   "argon2id",
+			APIKeyHashAlgorithm:   "sha384",
 			EnrollmentTokenHeader: "X-Khepra-Enrollment-Token",
 			RequirePQCSignature:   false, // Enable for high-security
 			SignatureHeader:       "X-Khepra-Signature",

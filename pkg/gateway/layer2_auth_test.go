@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -17,7 +18,7 @@ func TestAuthLayer_APIKeyAuthentication(t *testing.T) {
 	}
 
 	// Register a test API key
-	testKey := "khepra-test-key-12345"
+	testKey := "khepra-test-key-12345-k7Qz2mX9vB4nR8tW1yL6"
 	err = auth.RegisterAPIKey(testKey, "test-org", []string{"read", "write"}, 30)
 	if err != nil {
 		t.Fatalf("Failed to register API key: %v", err)
@@ -73,7 +74,7 @@ func TestAuthLayer_APIKeyRevocation(t *testing.T) {
 		t.Fatalf("Failed to create auth layer: %v", err)
 	}
 
-	testKey := "khepra-revoke-test-key"
+	testKey := "khepra-revoke-test-key-k7Qz2mX9vB4nR8tW1yL6"
 	keyHash := hashAPIKey(testKey)
 
 	// Register and then revoke
@@ -99,7 +100,7 @@ func TestAuthLayer_BearerTokenAuthentication(t *testing.T) {
 		t.Fatalf("Failed to create auth layer: %v", err)
 	}
 
-	testKey := "khepra-bearer-test"
+	testKey := "khepra-bearer-test-k7Qz2mX9vB4nR8tW1yL6"
 	auth.RegisterAPIKey(testKey, "bearer-org", []string{"read"}, 30)
 
 	// Test with Bearer token in Authorization header
@@ -275,7 +276,7 @@ func TestAuthLayer_TrustScores(t *testing.T) {
 	}
 
 	// Register API key with default trust score
-	testKey := "khepra-trust-test"
+	testKey := "khepra-trust-test-k7Qz2mX9vB4nR8tW1yL6"
 	auth.RegisterAPIKey(testKey, "trust-org", []string{"read"}, 30)
 
 	req := httptest.NewRequest("GET", "/api/test", nil)
@@ -298,7 +299,7 @@ func BenchmarkAuthLayerAPIKey(b *testing.B) {
 	}
 
 	auth, _ := NewAuthLayer(cfg)
-	testKey := "khepra-bench-key"
+	testKey := "khepra-bench-key-k7Qz2mX9vB4nR8tW1yL6"
 	auth.RegisterAPIKey(testKey, "bench-org", []string{"read"}, 30)
 
 	req := httptest.NewRequest("GET", "/api/test", nil)
@@ -328,5 +329,17 @@ func BenchmarkAuthLayerJWT(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		auth.Authenticate(req)
+	}
+}
+
+func TestRegisterAPIKeyRefusesWeakKeys(t *testing.T) {
+	auth, err := NewAuthLayer(&AuthConfig{APIKeyHeader: "X-Khepra-API-Key"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, weak := range []string{"", "short-key", strings.Repeat("a", 64), strings.Repeat("abc", 20)} {
+		if auth.RegisterAPIKey(weak, "org", nil, 30) == nil {
+			t.Errorf("weak key %q was accepted", weak)
+		}
 	}
 }

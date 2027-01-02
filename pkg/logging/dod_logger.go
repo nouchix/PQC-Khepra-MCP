@@ -28,6 +28,8 @@ package logging
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
@@ -192,14 +194,9 @@ func formatDAGEntry(level slog.Level, msg string, args ...any) string {
 
 // formatValue converts a value to string for DAG entry
 func formatValue(v any) string {
-	switch val := v.(type) {
-	case string:
-		return SanitizeForLog(val)
-	case int, int64, uint, uint64, float64:
-		return slog.AnyValue(val).String()
-	default:
-		return slog.AnyValue(val).String()
-	}
+	// Every type is cleaned: a list or an error can carry a line break too, and
+	// one line break is enough to forge an entry in this line-based format.
+	return SanitizeForLog(slog.AnyValue(v).String())
 }
 
 // argsToAttrs converts variadic args to slog.Attr slice
@@ -214,10 +211,34 @@ func argsToAttrs(args []any) []slog.Attr {
 		case error:
 			attrs = append(attrs, slog.String(key, SanitizeForLog(v.Error())))
 		default:
-			attrs = append(attrs, slog.Any(key, val))
+			attrs = append(attrs, safeAttr(key, v))
 		}
 	}
 	return attrs
+}
+
+// safeAttr logs numbers, booleans and times as they are. Anything else is
+// encoded as JSON first, so its structure is kept and its text is cleaned.
+func safeAttr(key string, val any) slog.Attr {
+	switch v := slog.AnyValue(val); v.Kind() {
+	case slog.KindBool:
+		return slog.Bool(key, v.Bool())
+	case slog.KindInt64:
+		return slog.Int64(key, v.Int64())
+	case slog.KindUint64:
+		return slog.Uint64(key, v.Uint64())
+	case slog.KindFloat64:
+		return slog.Float64(key, v.Float64())
+	case slog.KindDuration:
+		return slog.Duration(key, v.Duration())
+	case slog.KindTime:
+		return slog.Time(key, v.Time())
+	}
+	encoded, err := json.Marshal(val)
+	if err != nil {
+		return slog.String(key, SanitizeForLog(fmt.Sprint(val)))
+	}
+	return slog.Any(key, json.RawMessage(SanitizeForLog(string(encoded))))
 }
 
 // isSensitiveField checks if a field name matches sensitive patterns

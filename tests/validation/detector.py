@@ -18,13 +18,13 @@ Usage:
 
 Categories emitted: secret | sql_injection | command_injection | weak_crypto
 """
+import json
 import re
 import sys
-import json
 
 # ── Comment stripping (keep line numbers; blank out comment spans) ────────────
 _LINE_COMMENT = re.compile(r'//.*$')
-_BLOCK_COMMENT = re.compile(r'/\*.*?\*/', re.S)
+_BLOCK_COMMENT = re.compile(r'/\*.*?\*/', re.DOTALL)
 
 
 def strip_comments(src: str) -> str:
@@ -121,7 +121,7 @@ def scan(path: str):
     # Command injection: inline Sprintf, plus tainted variable flowing into exec.Command.
     for m in CMD_INLINE_SPRINTF.finditer(src):
         findings.append(("command_injection", "inline_sprintf", line_of(src, m.start()), m.group(0)[:48]))
-    tainted = set(m.group(1) for m in TAINT_ASSIGN.finditer(src))
+    tainted = {m.group(1) for m in TAINT_ASSIGN.finditer(src)}
     if tainted:
         for m in CMD_CALL.finditer(src):
             args = m.group(2)
