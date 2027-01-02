@@ -3,9 +3,7 @@ package main
 import (
 	"bufio"
 	"bytes"
-	"crypto/ed25519"
 	"crypto/rand"
-	"crypto/x509"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
@@ -37,7 +35,6 @@ import (
 	"github.com/nouchix/khepra-pqc/kem"
 	"github.com/nouchix/khepra-pqc/keyfile"
 	"github.com/nouchix/khepra-pqc/sign"
-	"golang.org/x/crypto/ssh"
 )
 
 const (
@@ -1018,42 +1015,6 @@ func keygenCmd(args []string) {
 		fatal("write KEM public key", err)
 	}
 
-	// 3. Standard Compatibility Keys (Ed25519 - Maximum Portability)
-	stdPrivPath := *out + "_ed25519"
-	stdPubPath := *out + "_ed25519.pub"
-
-	// Generate Ed25519 Keypair
-	edPub, edPriv, err := ed25519.GenerateKey(rand.Reader)
-	if err == nil {
-		// Write Private Key (OpenSSH Format)
-		// We use the util.WriteOpenSSHPrivateKey helper if available,
-		// otherwise we manually marshal to PKCS8 as it's universally accepted.
-		edPrivBytes, _ := x509.MarshalPKCS8PrivateKey(edPriv)
-		block := &pem.Block{Type: "PRIVATE KEY", Bytes: edPrivBytes}
-		os.WriteFile(stdPrivPath, pem.EncodeToMemory(block), 0600)
-
-		// Marshall Public Key to OpenSSH format
-		sshPub, err := ssh.NewPublicKey(edPub)
-		if err == nil {
-			pubLine := ssh.MarshalAuthorizedKey(sshPub)
-			pubLine = bytes.TrimSpace(pubLine)
-
-			// Strictly one-word or email comment for Hostinger panel
-			// We strip the eban: and nkyinkyim: markers for the raw .pub file
-			cleanComment := *comment
-			if i := strings.Index(cleanComment, " "); i != -1 {
-				cleanComment = cleanComment[:i]
-			}
-
-			if cleanComment != "" {
-				pubLine = append(pubLine, ' ')
-				pubLine = append(pubLine, []byte(cleanComment)...)
-			}
-			pubLine = append(pubLine, '\n')
-			os.WriteFile(stdPubPath, pubLine, 0644)
-		}
-	}
-
 	binding := util.SHA256Hex(kp.AdinkhepraPQCPublic.Raw)
 
 	ka := attest.Assertion{
@@ -1084,10 +1045,6 @@ func keygenCmd(args []string) {
 	fmt.Printf(" [ENCRYPTION] (ML-KEM-1024, FIPS 203)\n")
 	fmt.Printf("   - Private: %s\n   - Public : %s\n", encPrivPath, encPubPath)
 	fmt.Println("   - Symbol : Kuntinkantan (The Riddle) - Unbreakable Privacy")
-	fmt.Println(separator)
-	fmt.Printf(" [COMPAT]     (Ed25519 - Standard OpenSSH)\n")
-	fmt.Printf("   - Private: %s\n", stdPrivPath)
-	fmt.Printf("   - Public : %s (For Hostinger Panel)\n", stdPubPath)
 	fmt.Println(separator)
 	fmt.Printf(" [ASSERTION]  (JSON provenance)\n")
 	fmt.Printf("   - Path   : %s\n", assertPath)

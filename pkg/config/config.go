@@ -48,7 +48,7 @@ func Load() Config {
 		AgentListenPort: getenvInt("ADINKHEPRA_AGENT_PORT", 45444),
 		Username:        getenv("ADINKHEPRA_USER", "adinkhepra"),
 		Tenant:          getenv("ADINKHEPRA_TENANT", "adinkhepra://edge-node-1"),
-		Comment:         getenv("ADINKHEPRA_COMMENT", "skone@alumni.albany.edu eban:prod nkyinkyim:v1"),
+		Comment:         getenv("ADINKHEPRA_COMMENT", "eban:prod nkyinkyim:v1"),
 		RotateDays:      getenvInt("ADINKHEPRA_ROTATE_DAYS", 90),
 		RepoSSH:         getenv("ADINKHEPRA_REPO_SSH", "git@github.com:EtherVerseCodeMate/giza-cyber-shield.git"),
 		RepoName:        getenv("ADINKHEPRA_REPO_NAME", "EtherVerseCodeMate/giza-cyber-shield"),

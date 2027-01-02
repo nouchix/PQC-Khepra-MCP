@@ -1,9 +1,6 @@
 package adinkra
 
 import (
-	"crypto/ecdsa"
-	"crypto/elliptic"
-	"crypto/rand"
 	"crypto/sha512"
 	"encoding/binary"
 	"errors"
@@ -20,10 +17,10 @@ import (
 //
 // A HybridKeyPair holds everything one identity needs:
 //   - an ML-DSA-87 (FIPS 204) signing identity bound to an Adinkra symbol,
-//   - an ML-KEM-1024 (FIPS 203) key for receiving encrypted envelopes,
-//   - an ECDSA P-384 key used only to issue X.509 certificate signing
-//     requests, because X.509 tooling does not yet accept ML-DSA. It is never
-//     used for envelopes or signatures.
+//   - an ML-KEM-1024 (FIPS 203) key for receiving encrypted envelopes.
+//
+// There is no classical key. NIST disallows P-256 and Ed25519 after 2027 and
+// deprecates P-384 after 2028.
 //
 // All keys come from the Go Cryptographic Module's approved random bit
 // generator. There is no deterministic or seeded key generation.
@@ -34,8 +31,6 @@ const (
 	// and KHQ3 (ML-KEM-1024 + HKDF-SHA-384 + AES-256-GCM) encryption.
 	EnvelopeVersion = 3
 
-	// ECDSACurve is the curve of the CSR-only classical key.
-	ECDSACurve = "P-384"
 )
 
 // hybridLabel binds EncryptForRecipient envelopes to their purpose.
@@ -50,10 +45,6 @@ type HybridKeyPair struct {
 	// Key encapsulation: ML-KEM-1024 encapsulation key and 64-byte seed.
 	KEMPublic  []byte
 	KEMPrivate []byte
-
-	// CSR-only classical key (see package comment above).
-	ECDSAPublic  *ecdsa.PublicKey
-	ECDSAPrivate *ecdsa.PrivateKey
 
 	// Metadata
 	Symbol     string
@@ -97,19 +88,12 @@ func GenerateHybridKeyPair(purpose string, symbol string, expirationMonths int) 
 		return nil, fmt.Errorf("ML-KEM-1024 keygen failed: %w", err)
 	}
 
-	ecPriv, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
-	if err != nil {
-		return nil, fmt.Errorf("ecdsa keygen failed: %w", err)
-	}
-
 	now := time.Now()
 	return &HybridKeyPair{
 		AdinkhepraPQCPublic:  sigPub,
 		AdinkhepraPQCPrivate: sigPriv,
 		KEMPublic:            dk.EncapsulationKey().Bytes(),
 		KEMPrivate:           dk.Bytes(),
-		ECDSAPublic:          &ecPriv.PublicKey,
-		ECDSAPrivate:         ecPriv,
 		Symbol:               symbol,
 		KeyID:                keyIDFor(sigPub.Raw),
 		Created:              now,

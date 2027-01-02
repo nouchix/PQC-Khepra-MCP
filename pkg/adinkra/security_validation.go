@@ -1,8 +1,6 @@
 package adinkra
 
 import (
-	"crypto/ecdsa"
-	"crypto/elliptic"
 	"errors"
 	"fmt"
 )
@@ -42,20 +40,6 @@ func ValidateKeyPairIntegrity(kp *HybridKeyPair) error {
 			len(kp.KEMPrivate), KEMPrivateKeySize)
 	}
 
-	// Validate the CSR-only ECDSA key
-	if kp.ECDSAPublic == nil {
-		return errors.New("ECDSA public key is nil")
-	}
-	if kp.ECDSAPrivate == nil {
-		return errors.New("ECDSA private key is nil")
-	}
-	if kp.ECDSAPublic.Curve != elliptic.P384() {
-		return errors.New("ECDSA key must use P-384 curve")
-	}
-	if !kp.ECDSAPublic.Curve.IsOnCurve(kp.ECDSAPublic.X, kp.ECDSAPublic.Y) {
-		return errors.New("ECDSA public key point is not on curve")
-	}
-
 	// Validate metadata
 	if kp.KeyID == "" {
 		return errors.New("key ID is empty")
@@ -88,38 +72,6 @@ func ValidateEnvelopeIntegrity(envelope *SecureEnvelope) error {
 	if len(envelope.Signature) > 0 && len(envelope.Signature) != SignatureSize {
 		return fmt.Errorf("invalid ML-DSA-87 signature size: got %d, want %d",
 			len(envelope.Signature), SignatureSize)
-	}
-
-	return nil
-}
-
-// ValidateECDSAKey performs comprehensive ECDSA key validation
-func ValidateECDSAKey(pub *ecdsa.PublicKey, priv *ecdsa.PrivateKey) error {
-	if pub == nil {
-		return errors.New("ECDSA public key is nil")
-	}
-
-	// Ensure we're using P-384
-	if pub.Curve != elliptic.P384() {
-		return errors.New("ECDSA key must use P-384 curve")
-	}
-
-	// Validate public key is on curve
-	if !pub.Curve.IsOnCurve(pub.X, pub.Y) {
-		return errors.New("ECDSA public key point is not on curve")
-	}
-
-	// If private key is provided, validate it matches public key
-	if priv != nil {
-		derivedPubX, derivedPubY := priv.Curve.ScalarBaseMult(priv.D.Bytes())
-		if derivedPubX.Cmp(pub.X) != 0 || derivedPubY.Cmp(pub.Y) != 0 {
-			return errors.New("ECDSA private key does not match public key")
-		}
-
-		// Validate private key is in valid range
-		if priv.D.Sign() <= 0 || priv.D.Cmp(pub.Curve.Params().N) >= 0 {
-			return errors.New("ECDSA private key out of valid range")
-		}
 	}
 
 	return nil
