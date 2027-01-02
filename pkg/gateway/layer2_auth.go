@@ -360,8 +360,30 @@ func (auth *AuthLayer) runMLDSAVerify(pubKeyBytes []byte, message string, signat
 	return nil
 }
 
-// RegisterAPIKey adds a new API key to the store
+// An API key is stored as a fast hash, so it must be too long to guess.
+const (
+	minAPIKeyLength   = 32
+	minAPIKeyDistinct = 10 // different characters, refuses "aaaa..." and the like
+)
+
+var errWeakAPIKey = errors.New("API key is too weak: use at least 32 random characters")
+
+func checkAPIKeyStrength(key string) error {
+	distinct := make(map[rune]struct{})
+	for _, c := range key {
+		distinct[c] = struct{}{}
+	}
+	if len(key) < minAPIKeyLength || len(distinct) < minAPIKeyDistinct {
+		return errWeakAPIKey
+	}
+	return nil
+}
+
+// RegisterAPIKey adds a new API key to the store. Weak keys are refused.
 func (auth *AuthLayer) RegisterAPIKey(key string, org string, permissions []string, validDays int) error {
+	if err := checkAPIKeyStrength(key); err != nil {
+		return err
+	}
 	keyHash := hashAPIKey(key)
 
 	auth.apiKeysMu.Lock()
@@ -459,8 +481,8 @@ func getOrgFromCert(cert *x509.Certificate) string {
 }
 
 // hashAPIKey returns the lookup hash of an API key: SHA-384 over a
-// domain-separated encoding. API keys are high-entropy random secrets, so a
-// fast hash is enough; a slow password KDF would only add per-request cost.
+// domain-separated encoding. A fast hash is enough because RegisterAPIKey
+// refuses short or repetitive keys; it would not be enough for passwords.
 func hashAPIKey(key string) string {
 	h := sha512.Sum384([]byte("khepra/v3/apikey-hash\x00" + key))
 	return hex.EncodeToString(h[:])
