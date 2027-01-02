@@ -201,7 +201,7 @@ export class STIGViewerService {
 
         const res = await response.json();
         // Match the requested rule ID or group ID
-        const ruleData = res.findings?.find((f: any) => f.ruleId === stigId || f.groupId === stigId) || res.findings?.[0];
+        const ruleData = res.findings?.find((f: any) => f.ruleId === stigId || f.groupId === stigId);
         
         if (!ruleData) {
           throw new Error(`STIG rule ${stigId} not found in local catalog`);
@@ -212,12 +212,12 @@ export class STIGViewerService {
           stigId: ruleData.groupId || stigId,
           title: ruleData.title || ruleData.ruleTitle,
           description: ruleData.description || ruleData.vulnDiscussion,
-          checkText: ruleData.checkContent || 'Refer to documentation',
-          fixText: ruleData.fixText || 'See official STIG guide',
+          checkText: ruleData.checkContent || 'The source gave no check text',
+          fixText: ruleData.fixText || 'The source gave no fix text',
           severity: (ruleData.severity?.toLowerCase()?.replaceAll('_', '') ?? 'cat2') as STIGRule['severity'],
           vulnId: ruleData.ruleId || 'N/A',
           ruleId: ruleData.ruleId,
-          version: ruleData.ruleVersion || '1.0',
+          version: ruleData.ruleVersion || 'not given',
           platform: _platform,
         };
       }
@@ -252,12 +252,12 @@ export class STIGViewerService {
         stigId: ruleData.stig_id || stigId,
         title: ruleData.title,
         description: ruleData.description,
-        checkText: ruleData.check_text || 'Refer to documentation',
-        fixText: ruleData.fix_text || 'See official STIG guide',
+        checkText: ruleData.check_text || 'The source gave no check text',
+        fixText: ruleData.fix_text || 'The source gave no fix text',
         severity: (ruleData.severity?.toLowerCase()?.replaceAll('_', '') ?? 'cat2') as STIGRule['severity'],
         vulnId: ruleData.vuln_id || 'N/A',
         ruleId: ruleData.rule_id,
-        version: ruleData.version || '1.0',
+        version: ruleData.version || 'not given',
         platform: ruleData.platform || _platform,
       };
     } catch (error) {
@@ -273,7 +273,8 @@ export class STIGViewerService {
     assetId: string,
     stigRuleId: string,
     beforeState: any,
-    afterState: any
+    afterState: any,
+    remediated: boolean // only true if the rule was checked again after the change
   ): Promise<ConfigurationDelta> {
     try {
       const delta: ConfigurationDelta = {
@@ -282,7 +283,7 @@ export class STIGViewerService {
         beforeValue: beforeState,
         afterValue: afterState,
         timestamp: new Date(),
-        remediated: true
+        remediated
       };
 
       // Log to security events for audit trail
@@ -293,43 +294,13 @@ export class STIGViewerService {
           rule_id: stigRuleId,
           before_state: beforeState,
           after_state: afterState,
-          remediation_applied: true
+          remediation_applied: remediated
         }
       });
 
       return delta;
     } catch (error) {
       console.error('Configuration delta tracking failed:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Generate NIST 800-171 to CMMC to STIG mapping
-   */
-  static async generateControlMapping(
-    nistControl: string,
-    targetPlatforms: string[]
-  ): Promise<{
-    nist: string;
-    cmmc: string[];
-    stigRules: { platform: string; rules: STIGRule[] }[];
-  }> {
-    try {
-      const { data, error } = await supabase.functions.invoke('grok-ai-agent', {
-        body: {
-          action: 'nist_cmmc_stig_mapping',
-          nist_control: nistControl,
-          target_platforms: targetPlatforms,
-          include_implementation_guidance: true
-        }
-      });
-
-      if (error) throw error;
-
-      return data;
-    } catch (error) {
-      console.error('Control mapping generation failed:', error);
       throw error;
     }
   }

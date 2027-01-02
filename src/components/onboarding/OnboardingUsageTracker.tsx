@@ -46,8 +46,9 @@ export const OnboardingUsageTracker = ({ step, action, metadata }: OnboardingUsa
       }
 
       // Track threat analysis during security assessment
-      if (action === 'threat_analysis') {
-        const threatCount = metadata?.threat_count || 10;
+      // Only a real count is recorded: usage numbers must not be guessed.
+      const threatCount = metadata?.threat_count;
+      if (action === 'threat_analysis' && typeof threatCount === 'number' && threatCount > 0) {
         await trackResource('threats_analyzed', threatCount, 'threats', 'onboarding_threat_analysis', {
           step,
           analysis_type: 'initial_assessment',
